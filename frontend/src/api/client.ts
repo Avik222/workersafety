@@ -1,4 +1,15 @@
-import type { ApiErrorBody, ApiErrorEnvelope, Health } from "./types";
+import type {
+  ApiErrorBody,
+  ApiErrorEnvelope,
+  Environment,
+  Health,
+  MoveMode,
+  PublicConfig,
+  ScenarioSummary,
+  SiteState,
+  Worker,
+  WorkerEventType,
+} from "./types";
 
 const DEFAULT_API_BASE = "http://localhost:8000/api/v1";
 
@@ -89,4 +100,49 @@ export async function apiSend<T>(
 
 export function getHealth(): Promise<Health> {
   return apiGet<Health>("/health");
+}
+
+export function getPublicConfig(): Promise<PublicConfig> {
+  return apiGet<PublicConfig>("/config/public");
+}
+
+export function getSiteState(): Promise<SiteState> {
+  return apiGet<SiteState>("/site/state");
+}
+
+export function resetSite(): Promise<SiteState> {
+  return apiSend<SiteState>("/site/reset", "POST");
+}
+
+export function setEnvironment(body: Partial<Environment>): Promise<SiteState> {
+  return apiSend<SiteState>("/site/environment", "PUT", body);
+}
+
+export function setWorkerSensors(
+  workerId: string,
+  body: { heart_rate_bpm?: number; helmet_on?: boolean; vest_on?: boolean }
+): Promise<Worker> {
+  return apiSend<Worker>(`/workers/${encodeURIComponent(workerId)}/sensors`, "PUT", body);
+}
+
+export function moveWorker(
+  workerId: string,
+  body: { x: number; z: number; mode?: MoveMode }
+): Promise<Worker> {
+  return apiSend<Worker>(`/workers/${encodeURIComponent(workerId)}/move`, "POST", body);
+}
+
+export function sendWorkerEvent(
+  workerId: string,
+  body: { type: WorkerEventType; active: boolean }
+): Promise<Worker> {
+  return apiSend<Worker>(`/workers/${encodeURIComponent(workerId)}/events`, "POST", body);
+}
+
+export function listScenarios(): Promise<ScenarioSummary[]> {
+  return apiGet<ScenarioSummary[]>("/scenarios");
+}
+
+export function applyScenario(name: string): Promise<SiteState> {
+  return apiSend<SiteState>(`/scenarios/${encodeURIComponent(name)}/apply`, "POST");
 }

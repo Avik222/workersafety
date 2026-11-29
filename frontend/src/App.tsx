@@ -4,6 +4,7 @@ import { Activity, BarChart3, Box, Camera, ShieldAlert } from "lucide-react";
 import { getHealth } from "./api/client";
 import type { Health } from "./api/types";
 import { TABS, parseTabFromHash, tabToHash, type TabId } from "./tabs";
+import { TwinView } from "./views/TwinView";
 
 const HEALTH_POLL_INTERVAL_MS = 5000;
 
@@ -163,29 +164,33 @@ export function App() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6">
-        <section className="rounded-xl border border-cyan-500/25 bg-slate-900/60 p-8 shadow-lg">
-          <div className="flex items-center gap-3 mb-2">
-            <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">
-              Increment 1 Shell
-            </span>
-          </div>
-          <h2 className="text-2xl font-bold text-slate-100 mb-1">
-            {placeholder.title}
-          </h2>
-          <p className="text-sm text-slate-400 mb-6">{placeholder.subtitle}</p>
-          <ul className="space-y-2.5 text-sm text-slate-300">
-            {placeholder.items.map((item) => (
-              <li
-                key={item}
-                className="flex items-start gap-2.5 rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-3"
-              >
-                <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-cyan-400 shrink-0" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4">
+        {activeTab === "twin" ? (
+          <TwinView />
+        ) : (
+          <section className="rounded-xl border border-cyan-500/25 bg-slate-900/60 p-8 shadow-lg">
+            <div className="flex items-center gap-3 mb-2">
+              <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">
+                Increment 1 Shell
+              </span>
+            </div>
+            <h2 className="text-2xl font-bold text-slate-100 mb-1">
+              {placeholder.title}
+            </h2>
+            <p className="text-sm text-slate-400 mb-6">{placeholder.subtitle}</p>
+            <ul className="space-y-2.5 text-sm text-slate-300">
+              {placeholder.items.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-3"
+                >
+                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-cyan-400 shrink-0" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
     </div>
   );
