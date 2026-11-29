@@ -11,6 +11,7 @@ from backend.api import (
     scenarios,
     site,
     stream,
+    vision,
     workers,
 )
 from backend.api.errors import register_exception_handlers
@@ -70,7 +71,7 @@ def create_app(start_loop: bool = True) -> FastAPI:
             "version": app_cfg["version"],
             "db": db_status,
             "hazard_model": hazard_status,
-            "vision_model": "not_loaded",
+            "vision_model": runtime.vision_store.status().state,
         }
 
     router.include_router(config_public.router)
@@ -79,6 +80,7 @@ def create_app(start_loop: bool = True) -> FastAPI:
     router.include_router(scenarios.router)
     router.include_router(incidents.router)
     router.include_router(stream.router)
+    router.include_router(vision.router)
 
     application.include_router(router)
     return application

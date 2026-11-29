@@ -1,0 +1,15 @@
+{
+  "state": "loaded",
+  "repo_id": "baskarmother/yolov8-ppe-construction",
+  "filename": "best.pt",
+  "is_fallback": false,
+  "ppe_capable": true,
+  "classes": {
+    "helmet": "hardhat",
+    "no_helmet": "no-hardhat",
+    "no_vest": "no-safety vest",
+    "person": "person",
+    "vest": "safety vest"
+  },
+  "message": null
+}

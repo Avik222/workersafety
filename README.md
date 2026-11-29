@@ -35,6 +35,7 @@ Use `make <target>` if `make` is installed, or run the equivalent plain commands
 | `fe-check` | `make fe-check` | `cd frontend && npx tsc --noEmit && npm run build && npm test` |
 | `train-ml` | `make train-ml` | `.venv\Scripts\python -m backend.ml.train` |
 | `smoke-api` | `make smoke-api` | `.venv\Scripts\python -m scripts.smoke_api` |
+| `warmup-vision` | `make warmup-vision` | `.venv\Scripts\python -m backend.vision.warmup` |
 | `all` | `make all` | Run `test`, `lint`, and `fe-check` |
 
 ## API quick reference
@@ -69,7 +70,7 @@ TODO, Increment 8.
 ## Licences
 
 - **Ultralytics (YOLOv8)**: AGPL-3.0 (used here for academic demonstration).
-- **Pre-trained model weights**: Subject to their respective Hugging Face repository licences.
+- **Pre-trained model weights**: Subject to their respective Hugging Face repository licences (`baskarmother/yolov8-ppe-construction` is MIT-licensed; fallback candidates carry AGPL-3.0 / CC-BY-4.0 / Apache-2.0 as stated on their model cards).
 - **Three.js / React Three Fiber / Drei**: MIT.
 
 ## Twin controls
@@ -89,6 +90,6 @@ TODO, Increment 8.
 - **Increment 3 (2026-11-29) — Done**: SQLite persistence (`backend/db/database.py`, `backend/db/incidents.py`), async `MessageBus` (`backend/core/bus.py`), `AlertEngine` (`backend/core/alerts.py`), `SiteRuntime` (`backend/runtime.py`), lifespan & routes (`backend/main.py`, `backend/api/config_public.py`, `site.py`, `workers.py`, `scenarios.py`, `incidents.py`, `stream.py`), `scripts/smoke_api.py` & `make smoke-api`, tests (`tests/test_db.py`, `tests/test_bus.py`, `tests/test_alerts.py`, `tests/test_api_config.py`, `tests/test_api_twin.py`, `tests/test_api_incidents.py`, `tests/test_api_stream.py`).
 - **Increment 4 (2026-11-29) — Done**: 3D Digital Twin frontend (`frontend/src/api/types.ts`, `client.ts`, `stream.ts`), helpers & tests (`frontend/src/lib/levels.ts`, `levels.test.ts`, `interpolate.ts`, `interpolate.test.ts`), 3D scene (`frontend/src/twin/SiteScene.tsx`, `Ground.tsx`, `Building.tsx`, `Crane.tsx`, `Scaffolding.tsx`, `Props.tsx`, `DangerZone.tsx`, `WorkerAvatar.tsx`, `RiskBadge.tsx`), `frontend/src/views/TwinView.tsx`, `frontend/src/App.tsx`, `frontend/src/index.css`. Added Twin controls section.
 - **Increment 5 (2026-11-29) — Done**: Twin controls & telemetry HUD (`frontend/src/api/types.ts`, `client.ts`, `stream.ts`), helpers & tests (`frontend/src/lib/debounce.ts`, `debounce.test.ts`, `mqtt.ts`, `mqtt.test.ts`, `incidents.ts`, `incidents.test.ts`, `meter.ts`, `meter.test.ts`, `buzzer.ts`, `buzzer.test.ts`), panels (`frontend/src/panels/EnvironmentPanel.tsx`, `ScenarioBar.tsx`, `WorkerPanel.tsx`, `MqttConsole.tsx`, `IncidentFeed.tsx`, `AlertBanner.tsx`, `Hud.tsx`), responsive 3-column layout in `frontend/src/views/TwinView.tsx`.
-- **Increment 6 — Pending**: Vision backend (Hugging Face YOLOv8 PPE model, association, scoring, scan endpoint).
+- **Increment 6 (2026-11-29) — Done**: AI vision backend (`requirements-vision.txt`, `requirements.txt`, `backend/vision/models.py`, `model_store.py`, `detector.py`, `association.py`, `scoring.py`, `service.py`, `warmup.py`, `backend/api/vision.py`, `backend/runtime.py`, `backend/main.py`, `scripts/smoke_vision.py`, `Makefile` `warmup-vision`, tests `tests/test_vision_unit.py`, `tests/test_vision_api.py`). Selected `baskarmother/yolov8-ppe-construction` (`best.pt`, MIT-licensed, `ultralytics` AGPL-3.0) first in `config.vision.model_candidates` because it loads cleanly in YOLOv8 and includes `person`, `hardhat`, `no-hardhat`, `safety vest`, and `no-safety vest` (`ppe_capable: true`); no mAP/precision/recall figures are stated in its model card so `reported_metrics` remains `null`. Warm up via `make warmup-vision` or `POST /api/v1/vision/warmup`.
 - **Increment 7 — Pending**: Scanner UI (upload, zone drawing, overlays, results, export).
 - **Increment 8 — Pending**: Analytics and finish (analytics endpoints and tab, architecture diagram, benchmarks, demo script, final QA).

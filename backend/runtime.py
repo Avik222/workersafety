@@ -8,6 +8,8 @@ from backend.core.models import Incident, MqttMessage, SiteState
 from backend.core.simulator import SiteSimulator
 from backend.db.incidents import IncidentRepository
 from backend.ml.predictor import HazardPredictor
+from backend.vision.model_store import ModelStore
+from backend.vision.service import VisionService
 
 
 class SiteRuntime:
@@ -22,6 +24,13 @@ class SiteRuntime:
         )
         self.alerts = AlertEngine(config, self.repository)
         self._last_evaluated_snapshot = self.simulator.snapshot()
+        self.vision_store = ModelStore(config)
+        self.vision_service = VisionService(
+            config=config,
+            model_store=self.vision_store,
+            repository=self.repository,
+            bus=self.bus,
+        )
 
     def reset_site(self) -> SiteState:
         state = self.simulator.reset()

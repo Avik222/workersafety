@@ -46,7 +46,11 @@ scenarios:
   - {name: sos_press, label: "SOS pressed", description: "Worker #018 presses SOS", reset: true, events: [{worker_id: "018", type: sos, active: true}]}
 ml: {hazard_model_file: hazard_rf.joblib, metrics_file: hazard_metrics.json, synthetic_samples: 6000, test_size: 0.25, decision_probability: 0.5, rf: {n_estimators: 150, max_depth: 8, random_state: 42}, label_rules: {warn_fraction: 0.6, min_warnings: 2}}
 vision:
-  model_candidates: []
+  model_candidates:
+    - {repo_id: "baskarmother/yolov8-ppe-construction", filename: "best.pt"}
+    - {repo_id: "ayushgupta7777/safetyvision-yolov8", filename: "best.pt"}
+    - {repo_id: "mancalazure/construction-ppe-safety", filename: "best.pt"}
+    - {repo_id: "killuminati1/construction-ppe-yolov8", filename: "best.pt"}
   fallback_model: {repo_id: "Ultralytics/YOLOv8", filename: "yolov8n.pt"}
   device: cpu
   imgsz: 640
