@@ -1,7 +1,11 @@
 import type {
+  AnalyticsSummary,
   ApiErrorBody,
   ApiErrorEnvelope,
+  Architecture,
+  Benchmarks,
   DeleteIncidentsResponse,
+  DrawnZone,
   Environment,
   Health,
   Incident,
@@ -9,8 +13,10 @@ import type {
   IncidentQueryParams,
   MoveMode,
   PublicConfig,
+  ScanResult,
   ScenarioSummary,
   SiteState,
+  VisionStatus,
   Worker,
   WorkerEventType,
 } from "./types";
@@ -171,4 +177,48 @@ export function acknowledgeIncident(id: number): Promise<Incident> {
 
 export function clearIncidents(): Promise<DeleteIncidentsResponse> {
   return apiSend<DeleteIncidentsResponse>("/incidents", "DELETE");
+}
+
+export function getVisionStatus(): Promise<VisionStatus> {
+  return apiGet<VisionStatus>("/vision/status");
+}
+
+export function warmupVision(): Promise<VisionStatus> {
+  return apiSend<VisionStatus>("/vision/warmup", "POST");
+}
+
+export function buildScanFormData(
+  file: File,
+  zones: DrawnZone[],
+  conf: number,
+  logIncidents: boolean
+): FormData {
+  const form = new FormData();
+  form.append("image", file);
+  form.append("zones", JSON.stringify(zones));
+  form.append("conf", String(conf));
+  form.append("log_incidents", logIncidents ? "true" : "false");
+  return form;
+}
+
+export function scanImage(
+  file: File,
+  zones: DrawnZone[],
+  conf: number,
+  logIncidents: boolean
+): Promise<ScanResult> {
+  const form = buildScanFormData(file, zones, conf, logIncidents);
+  return apiSend<ScanResult>("/vision/scan", "POST", form);
+}
+
+export function getAnalyticsSummary(): Promise<AnalyticsSummary> {
+  return apiGet<AnalyticsSummary>("/analytics/summary");
+}
+
+export function getAnalyticsBenchmarks(): Promise<Benchmarks> {
+  return apiGet<Benchmarks>("/analytics/benchmarks");
+}
+
+export function getAnalyticsArchitecture(): Promise<Architecture> {
+  return apiGet<Architecture>("/analytics/architecture");
 }

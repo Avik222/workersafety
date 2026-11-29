@@ -6,6 +6,7 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api import (
+    analytics,
     config_public,
     incidents,
     scenarios,
@@ -81,6 +82,7 @@ def create_app(start_loop: bool = True) -> FastAPI:
     router.include_router(incidents.router)
     router.include_router(stream.router)
     router.include_router(vision.router)
+    router.include_router(analytics.router)
 
     application.include_router(router)
     return application

@@ -462,6 +462,7 @@ class SiteSimulator:
                     "site_peak": peak_score,
                     "shift_score": shift_score,
                     "zones": {z.id: z.risk.score for z in zones_out},
+                    "worker_scores": {w.id: w.risk.score for w in workers_out},
                 }
             )
 

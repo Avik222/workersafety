@@ -4,6 +4,15 @@ export type VisionModelState =
   | "loaded"
   | "fallback"
   | "unavailable";
+export type PpeStatus = "worn" | "missing" | "unknown";
+export type DetectionRole =
+  | "person"
+  | "helmet"
+  | "no_helmet"
+  | "vest"
+  | "no_vest"
+  | "other";
+export type ViolationType = "no_helmet" | "no_vest" | "in_danger_zone";
 
 export type RiskLevel = "LOW" | "MODERATE" | "HIGH" | "CRITICAL";
 export type ZoneType = "crane_swing" | "scaffold_edge" | "gas_pit";
@@ -266,5 +275,172 @@ export interface PublicConfig {
     allowed_types: string[];
     max_zones: number;
     max_points_per_zone: number;
+  };
+}
+
+export interface VisionStatus {
+  state: VisionModelState;
+  repo_id: string | null;
+  filename: string | null;
+  is_fallback: boolean;
+  ppe_capable: boolean;
+  classes: Record<string, string>;
+  message: string | null;
+}
+
+export interface DrawnZone {
+  id: string;
+  name: string;
+  points: Array<[number, number]>;
+}
+
+export interface ScanDetection {
+  id: number;
+  role: DetectionRole;
+  label: string;
+  confidence: number;
+  bbox: [number, number, number, number];
+  person_id: number | null;
+}
+
+export interface ScannedPerson {
+  id: number;
+  bbox: [number, number, number, number];
+  confidence: number;
+  helmet: PpeStatus;
+  vest: PpeStatus;
+  zone_ids: string[];
+  risk: ZoneRisk;
+}
+
+export interface ScanZoneResult {
+  id: string;
+  name: string;
+  person_ids: number[];
+  risk: ZoneRisk;
+}
+
+export interface Violation {
+  person_id: number;
+  type: ViolationType;
+  zone_id?: string;
+  confidence: number;
+}
+
+export interface ScanResult {
+  image: { width: number; height: number };
+  model: { repo_id: string | null; is_fallback: boolean; ppe_capable: boolean };
+  conf: number;
+  inference_ms: number;
+  detections: ScanDetection[];
+  persons: ScannedPerson[];
+  zones: ScanZoneResult[];
+  violations: Violation[];
+  scene: {
+    score: number;
+    level: RiskLevel;
+    person_count: number;
+    violation_count: number;
+  };
+  logged_incidents: number;
+}
+
+export interface AnalyticsHistoryPoint {
+  tick: number;
+  ts: string;
+  site_peak: number;
+  shift_score: number;
+  zones: Record<string, number>;
+}
+
+export interface WorkerStat {
+  worker_id: string;
+  name: string;
+  peak_score: number;
+  mean_score: number;
+  incidents: number;
+}
+
+export interface AnalyticsSummary {
+  generated_at: string;
+  totals: { incidents: number; unacknowledged: number };
+  by_type: Record<string, number>;
+  by_severity: Record<string, number>;
+  by_source: Record<string, number>;
+  history: AnalyticsHistoryPoint[];
+  worker_stats: WorkerStat[];
+}
+
+export interface LiteratureBenchmark {
+  ref: string;
+  name: string;
+  metric: string;
+  value: number;
+  unit: string;
+  note: string;
+}
+
+export interface RuleBaselineMetrics {
+  precision: number;
+  recall: number;
+  f1: number;
+  false_alarm_rate: number;
+}
+
+export interface HazardModelMetrics {
+  available: boolean;
+  trained_on: string | null;
+  n_train: number | null;
+  n_test: number | null;
+  precision: number | null;
+  recall: number | null;
+  f1: number | null;
+  false_alarm_rate: number | null;
+  rule_baseline: RuleBaselineMetrics | null;
+  caveat: string | null;
+}
+
+export interface LatencyPercentileStats {
+  n: number;
+  p50: number | null;
+  p95: number | null;
+}
+
+export interface Benchmarks {
+  literature: LiteratureBenchmark[];
+  hazard_model: HazardModelMetrics;
+  runtime: {
+    risk_scoring_ms: LatencyPercentileStats;
+    alert_latency_ms: LatencyPercentileStats;
+    vision_inference_ms: LatencyPercentileStats;
+  };
+  vision_model: {
+    repo_id: string | null;
+    state: VisionModelState;
+    reported_metrics: Record<string, unknown> | null;
+    source_url: string | null;
+  };
+}
+
+export interface ArchitectureLayer {
+  id: string;
+  title: string;
+  status: "simulated" | "live";
+  nodes: string[];
+}
+
+export interface ArchitectureFlow {
+  from: string;
+  to: string;
+  label: string;
+}
+
+export interface Architecture {
+  layers: ArchitectureLayer[];
+  flows: ArchitectureFlow[];
+  live: {
+    messages_total: number;
+    messages_per_sec: number;
+    incidents_total: number;
   };
 }

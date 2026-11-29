@@ -1,4 +1,4 @@
-.PHONY: setup api ui test lint fe-check train-ml smoke-api warmup-vision all
+.PHONY: setup api ui test lint fe-check train-ml smoke-api warmup-vision smoke-e2e all
 
 setup:
 	python -m venv .venv
@@ -28,5 +28,8 @@ smoke-api:
 
 warmup-vision:
 	python -m backend.vision.warmup
+
+smoke-e2e:
+	python -m scripts.smoke_e2e
 
 all: test lint fe-check

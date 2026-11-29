@@ -4,43 +4,11 @@ import { Activity, BarChart3, Box, Camera, ShieldAlert } from "lucide-react";
 import { getHealth } from "./api/client";
 import type { Health } from "./api/types";
 import { TABS, parseTabFromHash, tabToHash, type TabId } from "./tabs";
+import { AnalyticsView } from "./views/AnalyticsView";
+import { ScannerView } from "./views/ScannerView";
 import { TwinView } from "./views/TwinView";
 
 const HEALTH_POLL_INTERVAL_MS = 5000;
-
-interface PlaceholderDetail {
-  title: string;
-  subtitle: string;
-  items: string[];
-}
-
-const TAB_PLACEHOLDERS: Record<TabId, PlaceholderDetail> = {
-  twin: {
-    title: "3D Digital Twin",
-    subtitle: "Interactive isometric construction site simulation",
-    items: [
-      "Increment 2–3: Core risk scoring, site simulator, MQTT-style bus, SQLite incidents & WebSocket stream.",
-      "Increment 4: Three.js isometric site, glowing danger zones, worker avatars, badges, click-to-move & drag.",
-      "Increment 5: Telemetry sliders, scenario buttons, live MQTT console, incident feed, alert banner & buzzer.",
-    ],
-  },
-  scanner: {
-    title: "AI Vision PPE & Danger-Zone Scanner",
-    subtitle: "Pre-trained YOLOv8 PPE detection and 2D polygon zone checks",
-    items: [
-      "Increment 6: Hugging Face YOLOv8 PPE model loader, person-PPE association, zone containment & /vision/scan endpoint.",
-      "Increment 7: Photo upload, interactive danger-zone polygon drawing, status overlays, confidence slider & PNG export.",
-    ],
-  },
-  analytics: {
-    title: "Analytics & Architecture",
-    subtitle: "Live pipeline metrics, risk trends and honest benchmarks",
-    items: [
-      "Increment 8: Live architecture diagram with message/incident counters, risk timeline & incident breakdowns.",
-      "Increment 8: Literature citations, synthetic hazard-classifier metrics and measured runtime latency percentiles.",
-    ],
-  },
-};
 
 function TabIcon({ tabId }: { tabId: TabId }) {
   if (tabId === "twin") return <Box className="h-4 w-4" />;
@@ -99,8 +67,6 @@ export function App() {
       window.location.hash = nextHash;
     }
   };
-
-  const placeholder = TAB_PLACEHOLDERS[activeTab];
 
   return (
     <div className="min-h-screen bg-[#060b16] text-slate-100 flex flex-col">
@@ -167,29 +133,10 @@ export function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto p-4">
         {activeTab === "twin" ? (
           <TwinView />
+        ) : activeTab === "scanner" ? (
+          <ScannerView />
         ) : (
-          <section className="rounded-xl border border-cyan-500/25 bg-slate-900/60 p-8 shadow-lg">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">
-                Increment 1 Shell
-              </span>
-            </div>
-            <h2 className="text-2xl font-bold text-slate-100 mb-1">
-              {placeholder.title}
-            </h2>
-            <p className="text-sm text-slate-400 mb-6">{placeholder.subtitle}</p>
-            <ul className="space-y-2.5 text-sm text-slate-300">
-              {placeholder.items.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5 rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-3"
-                >
-                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-cyan-400 shrink-0" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <AnalyticsView />
         )}
       </main>
     </div>

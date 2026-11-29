@@ -172,3 +172,29 @@ class IncidentRepository:
                 "by_severity": _group("severity"),
                 "by_source": _group("source"),
             }
+
+    def counts_by_worker(self) -> dict[str, int]:
+        with get_connection(self._path) as conn:
+            rows = conn.execute(
+                """
+                SELECT worker_id, COUNT(*) AS cnt
+                FROM incidents
+                WHERE worker_id IS NOT NULL
+                GROUP BY worker_id
+                """
+            ).fetchall()
+            return {str(r["worker_id"]): int(r["cnt"]) for r in rows}
+
+    def recent_alert_latencies(self, limit: int = 500) -> list[float]:
+        with get_connection(self._path) as conn:
+            rows = conn.execute(
+                """
+                SELECT alert_latency_ms
+                FROM incidents
+                WHERE alert_latency_ms IS NOT NULL
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (limit,),
+            ).fetchall()
+            return [float(r["alert_latency_ms"]) for r in rows]
