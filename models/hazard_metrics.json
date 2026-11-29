@@ -1,0 +1,16 @@
+{
+  "trained_on": "synthetic",
+  "n_train": 4500,
+  "n_test": 1500,
+  "precision": 0.9971,
+  "recall": 0.9985,
+  "f1": 0.9978,
+  "false_alarm_rate": 0.0025,
+  "rule_baseline": {
+    "precision": 1.0,
+    "recall": 0.4642,
+    "f1": 0.6341,
+    "false_alarm_rate": 0.0
+  },
+  "caveat": "Measured against synthetic labels, not real incidents."
+}

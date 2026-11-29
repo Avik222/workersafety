@@ -33,7 +33,7 @@ Use `make <target>` if `make` is installed, or run the equivalent plain commands
 | `test` | `make test` | `.venv\Scripts\python -m pytest -q` |
 | `lint` | `make lint` | `.venv\Scripts\ruff check .` |
 | `fe-check` | `make fe-check` | `cd frontend && npx tsc --noEmit && npm run build && npm test` |
-| `train-ml` | `make train-ml` | `echo not implemented yet` |
+| `train-ml` | `make train-ml` | `.venv\Scripts\python -m backend.ml.train` |
 | `all` | `make all` | Run `test`, `lint`, and `fe-check` |
 
 ## How to resume
@@ -64,12 +64,12 @@ TODO, Increment 8.
 
 ## Deviations
 
-- None.
+- **`gas_leak` scenario score vs. PRD §10 / Increment 2 Step 5**: With the fixed `config.yaml` risk weights (`gas: 25`, `zone_breach: 25`, `high_min: 60`), applying `gas_leak` (`environment: {gas_ppm: 85}`, `zone_pit` `breach_severity: 1.0`, `heat_c: 34.1`) yields `score = 51` (`MODERATE`), rather than `HIGH` or `CRITICAL` (`>= 60`). `config.yaml` was not modified; `tests/test_simulator.py` verifies the exact calculated result (`51`, `MODERATE`).
 
 ## Progress log
 
 - **Increment 1 (2026-11-29) — Done**: Scaffold, `config.yaml`, `backend/common` (`config.py`, `paths.py`, `constants.py`), `backend/api/errors.py`, `backend/main.py` (`/api/v1/health`), `requirements-core.txt`, `requirements.txt`, `pytest.ini`, `Makefile`, `tests/test_config.py`, `tests/test_health.py`, `frontend/` shell (`App.tsx`, `tabs.ts`, `api/client.ts`, `api/types.ts`, `tabs.test.ts`, `api/client.test.ts`), `.gitignore`, `README.md`.
-- **Increment 2 — Pending**: Core engine (risk scoring, geometry, simulator, scenarios, ML hazard classifier).
+- **Increment 2 (2026-11-29) — Done**: Core engine (`backend/core/models.py`, `backend/core/geometry.py`, `backend/core/risk.py`, `backend/core/simulator.py`), ML hazard classifier (`backend/ml/features.py`, `backend/ml/synthetic.py`, `backend/ml/train.py`, `backend/ml/predictor.py`), wired `make train-ml` and generated git-ignored `models/hazard_rf.joblib` & `models/hazard_metrics.json` (run `make train-ml` or `.venv\Scripts\python -m backend.ml.train` after checkout), tests (`tests/test_geometry.py`, `tests/test_risk.py`, `tests/test_ml.py`, `tests/test_simulator.py`).
 - **Increment 3 — Pending**: API and persistence (REST, WebSocket stream, MQTT-style bus, alert engine, SQLite incidents).
 - **Increment 4 — Pending**: 3D Digital Twin (scene, zones, avatars, badges, click-to-move and drag).
 - **Increment 5 — Pending**: Twin controls (HUD, sliders, scenarios, MQTT console, incident feed, alert banner and buzzer).

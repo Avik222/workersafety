@@ -21,6 +21,6 @@ fe-check:
 	cd frontend && npx tsc --noEmit && npm run build && npm test
 
 train-ml:
-	@echo "not implemented yet"
+	python -m backend.ml.train
 
 all: test lint fe-check
