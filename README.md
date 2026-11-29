@@ -34,7 +34,17 @@ Use `make <target>` if `make` is installed, or run the equivalent plain commands
 | `lint` | `make lint` | `.venv\Scripts\ruff check .` |
 | `fe-check` | `make fe-check` | `cd frontend && npx tsc --noEmit && npm run build && npm test` |
 | `train-ml` | `make train-ml` | `.venv\Scripts\python -m backend.ml.train` |
+| `smoke-api` | `make smoke-api` | `.venv\Scripts\python -m scripts.smoke_api` |
 | `all` | `make all` | Run `test`, `lint`, and `fe-check` |
+
+## API quick reference
+
+Full endpoint, payload, enum, and WebSocket frame specifications are in [docs/API_CONTRACT.md](docs/API_CONTRACT.md):
+
+- System: `GET /api/v1/health`, `GET /api/v1/config/public`
+- Digital Twin: `GET /api/v1/site/state`, `POST /api/v1/site/reset`, `PUT /api/v1/site/environment`, `PUT /api/v1/workers/{id}/sensors`, `POST /api/v1/workers/{id}/move`, `POST /api/v1/workers/{id}/events`, `GET /api/v1/scenarios`, `POST /api/v1/scenarios/{name}/apply`
+- Incidents: `GET /api/v1/incidents`, `POST /api/v1/incidents/{id}/acknowledge`, `DELETE /api/v1/incidents`
+- Stream: `WS /api/v1/ws/stream` (`hello`, `state`, `mqtt`, `incident` frames)
 
 ## How to resume
 
@@ -70,7 +80,7 @@ TODO, Increment 8.
 
 - **Increment 1 (2026-11-29) — Done**: Scaffold, `config.yaml`, `backend/common` (`config.py`, `paths.py`, `constants.py`), `backend/api/errors.py`, `backend/main.py` (`/api/v1/health`), `requirements-core.txt`, `requirements.txt`, `pytest.ini`, `Makefile`, `tests/test_config.py`, `tests/test_health.py`, `frontend/` shell (`App.tsx`, `tabs.ts`, `api/client.ts`, `api/types.ts`, `tabs.test.ts`, `api/client.test.ts`), `.gitignore`, `README.md`.
 - **Increment 2 (2026-11-29) — Done**: Core engine (`backend/core/models.py`, `backend/core/geometry.py`, `backend/core/risk.py`, `backend/core/simulator.py`), ML hazard classifier (`backend/ml/features.py`, `backend/ml/synthetic.py`, `backend/ml/train.py`, `backend/ml/predictor.py`), wired `make train-ml` and generated git-ignored `models/hazard_rf.joblib` & `models/hazard_metrics.json` (run `make train-ml` or `.venv\Scripts\python -m backend.ml.train` after checkout), tests (`tests/test_geometry.py`, `tests/test_risk.py`, `tests/test_ml.py`, `tests/test_simulator.py`).
-- **Increment 3 — Pending**: API and persistence (REST, WebSocket stream, MQTT-style bus, alert engine, SQLite incidents).
+- **Increment 3 (2026-11-29) — Done**: SQLite persistence (`backend/db/database.py`, `backend/db/incidents.py`), async `MessageBus` (`backend/core/bus.py`), `AlertEngine` (`backend/core/alerts.py`), `SiteRuntime` (`backend/runtime.py`), lifespan & routes (`backend/main.py`, `backend/api/config_public.py`, `site.py`, `workers.py`, `scenarios.py`, `incidents.py`, `stream.py`), `scripts/smoke_api.py` & `make smoke-api`, tests (`tests/test_db.py`, `tests/test_bus.py`, `tests/test_alerts.py`, `tests/test_api_config.py`, `tests/test_api_twin.py`, `tests/test_api_incidents.py`, `tests/test_api_stream.py`).
 - **Increment 4 — Pending**: 3D Digital Twin (scene, zones, avatars, badges, click-to-move and drag).
 - **Increment 5 — Pending**: Twin controls (HUD, sliders, scenarios, MQTT console, incident feed, alert banner and buzzer).
 - **Increment 6 — Pending**: Vision backend (Hugging Face YOLOv8 PPE model, association, scoring, scan endpoint).

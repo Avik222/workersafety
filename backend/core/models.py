@@ -5,6 +5,7 @@ from pydantic import BaseModel, field_serializer
 
 from backend.common.constants import (
     COMPONENT_NAMES,
+    INCIDENT_SOURCES,
     INCIDENT_TYPES,
     RISK_LEVELS,
     ZONE_TYPES,
@@ -13,6 +14,7 @@ from backend.common.constants import (
 RiskLevel = Literal[*RISK_LEVELS]
 ZoneType = Literal[*ZONE_TYPES]
 IncidentType = Literal[*INCIDENT_TYPES]
+IncidentSource = Literal[*INCIDENT_SOURCES]
 ComponentName = Literal[*COMPONENT_NAMES]
 
 
@@ -102,6 +104,25 @@ class MqttMessage(BaseModel):
     qos: int = 0
     ts: datetime
     payload: dict[str, Any]
+
+    @field_serializer("ts")
+    def serialize_ts(self, value: datetime) -> str:
+        return format_utc_z(value)
+
+
+class Incident(BaseModel):
+    id: int
+    ts: datetime
+    type: IncidentType
+    severity: RiskLevel
+    source: IncidentSource
+    worker_id: str | None = None
+    zone_id: str | None = None
+    score: int | None = None
+    message: str
+    details: dict[str, Any]
+    acknowledged: bool = False
+    alert_latency_ms: float | None = None
 
     @field_serializer("ts")
     def serialize_ts(self, value: datetime) -> str:

@@ -7,7 +7,8 @@ from backend.main import create_app
 
 def test_health_ok(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv("WSRMS_DATA_DIR", str(tmp_path))
-    with TestClient(create_app()) as client:
+    monkeypatch.setenv("WSRMS_MODELS_DIR", str(tmp_path))
+    with TestClient(create_app(start_loop=False)) as client:
         response = client.get("/api/v1/health")
     assert response.status_code == 200
     body = response.json()
