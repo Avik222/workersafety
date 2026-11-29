@@ -1,8 +1,12 @@
 import type {
   ApiErrorBody,
   ApiErrorEnvelope,
+  DeleteIncidentsResponse,
   Environment,
   Health,
+  Incident,
+  IncidentListResponse,
+  IncidentQueryParams,
   MoveMode,
   PublicConfig,
   ScenarioSummary,
@@ -145,4 +149,26 @@ export function listScenarios(): Promise<ScenarioSummary[]> {
 
 export function applyScenario(name: string): Promise<SiteState> {
   return apiSend<SiteState>(`/scenarios/${encodeURIComponent(name)}/apply`, "POST");
+}
+
+export function listIncidents(params?: IncidentQueryParams): Promise<IncidentListResponse> {
+  const query = new URLSearchParams();
+  if (params?.limit !== undefined) query.set("limit", String(params.limit));
+  if (params?.offset !== undefined) query.set("offset", String(params.offset));
+  if (params?.type !== undefined) query.set("type", params.type);
+  if (params?.severity !== undefined) query.set("severity", params.severity);
+  if (params?.source !== undefined) query.set("source", params.source);
+  if (params?.acknowledged !== undefined) {
+    query.set("acknowledged", String(params.acknowledged));
+  }
+  const qs = query.toString();
+  return apiGet<IncidentListResponse>(qs ? `/incidents?${qs}` : "/incidents");
+}
+
+export function acknowledgeIncident(id: number): Promise<Incident> {
+  return apiSend<Incident>(`/incidents/${id}/acknowledge`, "POST");
+}
+
+export function clearIncidents(): Promise<DeleteIncidentsResponse> {
+  return apiSend<DeleteIncidentsResponse>("/incidents", "DELETE");
 }

@@ -57,12 +57,24 @@ export function useSiteStream(config: PublicConfig | null): {
   siteState: SiteState | null;
   mqttLog: MqttMessage[];
   incidents: Incident[];
+  latestMqtt: { seq: number; message: MqttMessage } | null;
+  latestIncident: { seq: number; incident: Incident } | null;
 } {
   const [status, setStatus] = useState<StreamStatus>("connecting");
   const [siteState, setSiteState] = useState<SiteState | null>(null);
   const [mqttLog, setMqttLog] = useState<MqttMessage[]>([]);
   const [incidents, setIncidents] = useState<Incident[]>([]);
+  const [latestMqtt, setLatestMqtt] = useState<{
+    seq: number;
+    message: MqttMessage;
+  } | null>(null);
+  const [latestIncident, setLatestIncident] = useState<{
+    seq: number;
+    incident: Incident;
+  } | null>(null);
   const backoffMsRef = useRef<number>(500);
+  const mqttSeqRef = useRef<number>(0);
+  const incidentSeqRef = useRef<number>(0);
 
   useEffect(() => {
     if (!config) return;
@@ -129,12 +141,16 @@ export function useSiteStream(config: PublicConfig | null): {
             setSiteState(frame.data as SiteState);
           } else if (frame.type === "mqtt") {
             const msg = frame.data as MqttMessage;
+            mqttSeqRef.current += 1;
+            setLatestMqtt({ seq: mqttSeqRef.current, message: msg });
             setMqttLog((prev) => {
               const next = [msg, ...prev];
               return next.length > maxLog ? next.slice(0, maxLog) : next;
             });
           } else if (frame.type === "incident") {
             const inc = frame.data as Incident;
+            incidentSeqRef.current += 1;
+            setLatestIncident({ seq: incidentSeqRef.current, incident: inc });
             setIncidents((prev) => {
               const idx = prev.findIndex((item) => item.id === inc.id);
               if (idx >= 0) {
@@ -180,5 +196,5 @@ export function useSiteStream(config: PublicConfig | null): {
     };
   }, [config]);
 
-  return { status, siteState, mqttLog, incidents };
+  return { status, siteState, mqttLog, incidents, latestMqtt, latestIncident };
 }

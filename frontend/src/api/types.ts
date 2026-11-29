@@ -140,6 +140,24 @@ export interface Incident {
   alert_latency_ms: number | null;
 }
 
+export interface IncidentListResponse {
+  items: Incident[];
+  total: number;
+}
+
+export interface DeleteIncidentsResponse {
+  deleted: number;
+}
+
+export interface IncidentQueryParams {
+  limit?: number;
+  offset?: number;
+  type?: IncidentType;
+  severity?: RiskLevel;
+  source?: IncidentSource;
+  acknowledged?: boolean;
+}
+
 export interface SensorRange {
   min: number;
   max: number;
