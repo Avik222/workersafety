@@ -1,0 +1,78 @@
+# Worker Safety & Risk Monitoring System
+
+Software-only simulation of a construction site Digital Twin, AI Vision PPE & Danger-Zone Scanner, and Risk Analytics HUD (no hardware).
+
+## Architecture
+
+Simulated Sensing -> In-process Edge MQTT Bus -> AI / CV (YOLOv8 + scikit-learn) & Rule-Based Risk Scoring -> Action (Live HUD, Alerts, SQLite Incident Log, Analytics).
+
+## Setup
+
+Create the Python virtual environment, install backend dependencies, and install frontend packages:
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\pip install -r requirements.txt
+# macOS / Linux:
+.venv/bin/pip install -r requirements.txt
+
+cd frontend
+npm install
+```
+
+## How to run
+
+Use `make <target>` if `make` is installed, or run the equivalent plain commands from the repository root:
+
+| Target | `make` command | Plain command (Windows / cross-platform) |
+|---|---|---|
+| `setup` | `make setup` | `python -m venv .venv && .venv\Scripts\pip install -r requirements.txt && cd frontend && npm install` |
+| `api` | `make api` | `.venv\Scripts\python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload` |
+| `ui` | `make ui` | `cd frontend && npm run dev` |
+| `test` | `make test` | `.venv\Scripts\python -m pytest -q` |
+| `lint` | `make lint` | `.venv\Scripts\ruff check .` |
+| `fe-check` | `make fe-check` | `cd frontend && npx tsc --noEmit && npm run build && npm test` |
+| `train-ml` | `make train-ml` | `echo not implemented yet` |
+| `all` | `make all` | Run `test`, `lint`, and `fe-check` |
+
+## How to resume
+
+1. Read the **Progress log** below to see which increments are complete.
+2. Read `docs/PRD.md`, `docs/API_CONTRACT.md`, and `config.yaml` before starting the next increment.
+
+## Demo script
+
+TODO, Increment 8.
+
+## Results
+
+TODO, Increment 8.
+
+## Limitations
+
+- All wearable and environmental data is simulated; sensor drift, connectivity loss and comfort issues from the problem statement are discussed but not tested.
+- The PPE model is pre-trained on public datasets; it can fail under dust, glare, night, occlusion and unusual camera angles. "Unknown" is shown instead of guessing when the model cannot tell.
+- Zone drawn in an image uses the feet point of each person box on a flat 2D image, with no depth reasoning.
+- Hazard-classifier metrics are measured against synthetic labels.
+
+## Licences
+
+- **Ultralytics (YOLOv8)**: AGPL-3.0 (used here for academic demonstration).
+- **Pre-trained model weights**: Subject to their respective Hugging Face repository licences.
+- **Three.js / React Three Fiber / Drei**: MIT.
+
+## Deviations
+
+- None.
+
+## Progress log
+
+- **Increment 1 (2026-11-29) — Done**: Scaffold, `config.yaml`, `backend/common` (`config.py`, `paths.py`, `constants.py`), `backend/api/errors.py`, `backend/main.py` (`/api/v1/health`), `requirements-core.txt`, `requirements.txt`, `pytest.ini`, `Makefile`, `tests/test_config.py`, `tests/test_health.py`, `frontend/` shell (`App.tsx`, `tabs.ts`, `api/client.ts`, `api/types.ts`, `tabs.test.ts`, `api/client.test.ts`), `.gitignore`, `README.md`.
+- **Increment 2 — Pending**: Core engine (risk scoring, geometry, simulator, scenarios, ML hazard classifier).
+- **Increment 3 — Pending**: API and persistence (REST, WebSocket stream, MQTT-style bus, alert engine, SQLite incidents).
+- **Increment 4 — Pending**: 3D Digital Twin (scene, zones, avatars, badges, click-to-move and drag).
+- **Increment 5 — Pending**: Twin controls (HUD, sliders, scenarios, MQTT console, incident feed, alert banner and buzzer).
+- **Increment 6 — Pending**: Vision backend (Hugging Face YOLOv8 PPE model, association, scoring, scan endpoint).
+- **Increment 7 — Pending**: Scanner UI (upload, zone drawing, overlays, results, export).
+- **Increment 8 — Pending**: Analytics and finish (analytics endpoints and tab, architecture diagram, benchmarks, demo script, final QA).

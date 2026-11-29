@@ -1,0 +1,18 @@
+RISK_LEVELS = ("LOW", "MODERATE", "HIGH", "CRITICAL")
+ZONE_TYPES = ("crane_swing", "scaffold_edge", "gas_pit")
+INCIDENT_TYPES = (
+    "risk_level",
+    "fall",
+    "sos",
+    "zone_breach",
+    "gas_exceedance",
+    "heat_exceedance",
+    "noise_exceedance",
+    "ppe_violation",
+)
+INCIDENT_SOURCES = ("twin", "vision")
+WORKER_EVENT_TYPES = ("fall", "sos")
+MOVE_MODES = ("walk", "teleport")
+PPE_STATUSES = ("worn", "missing", "unknown")
+COMPONENT_NAMES = ("gas", "heat", "noise", "heart_rate", "zone_breach", "ppe")
+VISION_MODEL_STATES = ("not_loaded", "loading", "loaded", "fallback", "unavailable")

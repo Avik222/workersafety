@@ -1,0 +1,92 @@
+import type { ApiErrorBody, ApiErrorEnvelope, Health } from "./types";
+
+const DEFAULT_API_BASE = "http://localhost:8000/api/v1";
+
+export const API_BASE: string =
+  (import.meta.env.VITE_API_BASE as string | undefined) || DEFAULT_API_BASE;
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly details: Record<string, unknown>;
+
+  constructor(status: number, body: ApiErrorBody) {
+    super(body.message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = body.code;
+    this.details = body.details;
+  }
+}
+
+export async function parseErrorResponse(response: Response): Promise<ApiError> {
+  try {
+    const payload = (await response.json()) as Partial<ApiErrorEnvelope>;
+    if (
+      payload &&
+      payload.error &&
+      typeof payload.error.code === "string" &&
+      typeof payload.error.message === "string"
+    ) {
+      return new ApiError(response.status, {
+        code: payload.error.code,
+        message: payload.error.message,
+        details: payload.error.details ?? {},
+      });
+    }
+  } catch {
+    return new ApiError(response.status, {
+      code: "http_error",
+      message: response.statusText || `HTTP ${response.status}`,
+      details: {},
+    });
+  }
+  return new ApiError(response.status, {
+    code: "http_error",
+    message: response.statusText || `HTTP ${response.status}`,
+    details: {},
+  });
+}
+
+export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    method: "GET",
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+  return (await response.json()) as T;
+}
+
+export async function apiSend<T>(
+  path: string,
+  method: "POST" | "PUT" | "DELETE",
+  body?: unknown,
+  init?: RequestInit
+): Promise<T> {
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+  const headers = new Headers(init?.headers);
+  if (body !== undefined && !isFormData && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    method,
+    headers,
+    body:
+      body === undefined
+        ? undefined
+        : isFormData
+          ? body
+          : JSON.stringify(body),
+  });
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+  return (await response.json()) as T;
+}
+
+export function getHealth(): Promise<Health> {
+  return apiGet<Health>("/health");
+}

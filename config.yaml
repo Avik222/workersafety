@@ -1,0 +1,77 @@
+app: {name: "Worker Safety & Risk Monitoring System", version: "1.0.0", seed: 42, api_prefix: "/api/v1", timezone: "Asia/Kolkata"}
+paths: {data_dir: data, models_dir: models, db_file: data/incidents.db}
+api: {host: "0.0.0.0", port: 8000, cors_origins: ["http://localhost:5173", "http://127.0.0.1:5173"], max_upload_mb: 10, ws_path: "/ws/stream"}
+simulation: {site_id: site01, tick_hz: 4, walk_speed_mps: 3.0, arrive_tolerance_m: 0.15, history_ticks: 240, telemetry_every_ticks: 4, mqtt_log_size: 200, jitter_enabled: true, jitter: {gas_ppm: 0.4, heat_c: 0.15, noise_db: 0.8, heart_rate_bpm: 1.5}, heart_rate_rest_bpm: 78}
+environment_defaults: {gas_ppm: 4, heat_c: 31, noise_db: 68}
+sensor_ranges:
+  gas_ppm: {min: 0, max: 200, step: 1, unit: ppm}
+  heat_c: {min: 20, max: 55, step: 0.5, unit: "°C"}
+  noise_db: {min: 40, max: 130, step: 1, unit: dB}
+  heart_rate_bpm: {min: 50, max: 200, step: 1, unit: bpm}
+site:
+  bounds: {x_min: -30, x_max: 30, z_min: -30, z_max: 30}
+  zones:
+    - {id: zone_crane, name: "Crane Swing Radius", type: crane_swing, center: [14, -10], radius: 10, base_risk: 12, breach_severity: 1.0, exposure_gain: {gas_ppm: 1.0, heat_c: 1.0, noise_db: 1.15}, color: "#f59e0b"}
+    - {id: zone_scaffold, name: "Open Scaffolding Edge", type: scaffold_edge, center: [-14, 0], radius: 6, base_risk: 15, breach_severity: 1.0, exposure_gain: {gas_ppm: 1.0, heat_c: 1.05, noise_db: 1.0}, color: "#22d3ee"}
+    - {id: zone_pit, name: "Gas / Excavation Pit", type: gas_pit, center: [-12, -18], radius: 6.5, base_risk: 18, breach_severity: 1.0, exposure_gain: {gas_ppm: 3.0, heat_c: 1.1, noise_db: 1.0}, color: "#a855f7"}
+  workers:
+    - {id: "042", name: "Worker #042", start: [-3, 13], helmet_on: true, vest_on: true, color: "#38bdf8"}
+    - {id: "018", name: "Worker #018", start: [18, 12], helmet_on: true, vest_on: true, color: "#4ade80"}
+    - {id: "027", name: "Worker #027", start: [6, -24], helmet_on: true, vest_on: true, color: "#f472b6"}
+    - {id: "033", name: "Worker #033", start: [-24, 14], helmet_on: true, vest_on: true, color: "#facc15"}
+  scene:
+    building: {center: [-4, 0], size: [14, 14], floors: 4, floor_height: 3.2, columns_per_side: 4}
+    crane: {base: [14, -10], mast_height: 20, jib_length: 10, counter_jib_length: 4, rotation_speed_rad_s: 0.15}
+    scaffolding: {center: [-11.5, 0], length: 14, levels: 4}
+    material_stacks: [{center: [8, 10], size: [4, 1.2, 2], kind: pipes}, {center: [13, 16], size: [3, 1.5, 3], kind: pallets}, {center: [-18, 18], size: [5, 1.0, 2], kind: pipes}]
+    light_poles: [[-22, 22], [22, 22], [22, -26]]
+risk:
+  weights: {gas: 25, heat: 15, noise: 10, heart_rate: 15, zone_breach: 25, ppe: 10}
+  thresholds: {gas_ppm: {safe: 10, critical: 100}, heat_c: {safe: 33, critical: 46}, noise_db: {safe: 85, critical: 115}, heart_rate_bpm: {safe: 100, critical: 170}}
+  ppe_missing_share: {helmet: 0.6, vest: 0.4}
+  event_floors: {fall: 90, sos: 95}
+  levels: {moderate_min: 35, high_min: 60, critical_min: 80}
+  zone: {env_weight: 1.0, occupant_weight: 0.5}
+  site: {shift_window_ticks: 240}
+alerts:
+  cooldown_seconds: 8
+  log_levels: [HIGH, CRITICAL]
+  exceedance: {gas_ppm: 50, heat_c: 40, noise_db: 100}
+scenarios:
+  - {name: all_clear, label: "All clear", description: "Reset site, workers and sensors", reset: true}
+  - {name: gas_leak, label: "Gas leak", description: "Gas spikes and Worker #042 walks into the pit", reset: true, environment: {gas_ppm: 85}, moves: [{worker_id: "042", zone_id: zone_pit, mode: teleport}]}
+  - {name: heat_wave, label: "Heat wave", description: "High heat and noise, Worker #018 heart rate climbs", reset: true, environment: {heat_c: 44, noise_db: 92}, sensors: [{worker_id: "018", heart_rate_bpm: 150}]}
+  - {name: crane_breach, label: "Crane breach", description: "Worker #027 enters the crane swing radius", reset: true, moves: [{worker_id: "027", zone_id: zone_crane, mode: teleport}]}
+  - {name: worker_fall, label: "Worker fall", description: "Worker #033 falls at the scaffold edge", reset: true, moves: [{worker_id: "033", zone_id: zone_scaffold, mode: teleport}], events: [{worker_id: "033", type: fall, active: true}]}
+  - {name: sos_press, label: "SOS pressed", description: "Worker #018 presses SOS", reset: true, events: [{worker_id: "018", type: sos, active: true}]}
+ml: {hazard_model_file: hazard_rf.joblib, metrics_file: hazard_metrics.json, synthetic_samples: 6000, test_size: 0.25, decision_probability: 0.5, rf: {n_estimators: 150, max_depth: 8, random_state: 42}, label_rules: {warn_fraction: 0.6, min_warnings: 2}}
+vision:
+  model_candidates: []
+  fallback_model: {repo_id: "Ultralytics/YOLOv8", filename: "yolov8n.pt"}
+  device: cpu
+  imgsz: 640
+  conf_default: 0.35
+  conf_range: {min: 0.05, max: 0.95, step: 0.05}
+  iou_threshold: 0.5
+  max_image_side: 1600
+  allowed_types: ["image/jpeg", "image/png", "image/webp"]
+  max_zones: 8
+  max_points_per_zone: 64
+  max_incidents_per_scan: 10
+  class_aliases: {person: [person], helmet: [hardhat, helmet, hard hat], no_helmet: [no hardhat, no helmet], vest: [safety vest, vest], no_vest: [no safety vest, no vest]}
+  association: {min_containment: 0.5, helmet_top_fraction: 0.4, vest_y_range: [0.15, 0.7], infer_missing_when_no_violation_class: true}
+  person_risk: {no_helmet: 35, no_vest: 25, in_zone: 40, unknown_factor: 0.5}
+  scene_aggregation: {max_weight: 0.6, mean_weight: 0.4}
+  reported_metrics: null
+  reported_metrics_source_url: null
+benchmarks:
+  literature:
+    - {ref: "[3]", name: "YOLOX-m PPE detector (CHVG, 1,699 images, 8 classes)", metric: mAP, value: 89.84, unit: "%", note: "about 3.6 points above YOLOv5x"}
+    - {ref: "[4]", name: "SD-YOLOv5 helmet detection", metric: AP, value: 93.7, unit: "%", note: "baseline 90.9% AP; 45.14 FPS vs 52.8 FPS"}
+architecture:
+  layers:
+    - {id: sensing, title: "Sensing", status: simulated, nodes: ["Helmet and wristband (heart rate, fall, SOS)", "Gas, heat and noise sensors", "Site camera (uploaded photo)", "Zone position tracking"]}
+    - {id: edge, title: "Edge MQTT", status: simulated, nodes: ["Edge gateway (in-process)", "MQTT-style topic bus", "Filtering and buffering"]}
+    - {id: intelligence, title: "AI / CV and Risk Scoring", status: live, nodes: ["YOLOv8 PPE detector", "Rule-based risk scoring", "scikit-learn hazard classifier"]}
+    - {id: action, title: "Action", status: live, nodes: ["Buzzer, vibration and app alerts", "Live dashboard", "SQLite incident log", "Trend analytics"]}
+  flows: [{from: sensing, to: edge, label: telemetry}, {from: edge, to: intelligence, label: "MQTT messages"}, {from: intelligence, to: action, label: "risk and alerts"}]
