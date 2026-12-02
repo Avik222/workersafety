@@ -28,11 +28,12 @@ import {
   createZoneDrawingState,
   zoneDrawingReducer,
 } from "../scanner/zoneReducer";
-import { Badge, Button, Panel, PanelHeader, Skeleton, Slider, Toggle } from "../ui";
+import { Button, Panel, PanelHeader, Skeleton, Slider, Toggle } from "../ui";
 
 export function ScannerView() {
   const { config, loading, error: configError } = usePublicConfig();
   const [visionStatus, setVisionStatus] = useState<VisionStatus | null>(null);
+  const [showPipelinePopover, setShowPipelinePopover] = useState(false);
   const [warmingUp, setWarmingUp] = useState(false);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -251,15 +252,53 @@ export function ScannerView() {
 
   return (
     <div className="space-y-3">
-      <Panel className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+      <Panel className="relative flex flex-wrap items-center justify-between gap-3 py-2.5">
         <div className="flex flex-wrap items-center gap-2 text-label font-mono">
           <Cpu className="h-4 w-4 text-accent" />
           <span className="text-text-secondary">Vision Model:</span>
-          <Badge variant="accent">{visionStatus?.state ?? "not_loaded"}</Badge>
+          <button
+            type="button"
+            onClick={() => setShowPipelinePopover((v) => !v)}
+            aria-expanded={showPipelinePopover}
+            className="touch-target inline-flex items-center gap-1 rounded border border-accent/50 bg-accent-strong/20 px-2 py-0.5 text-label font-mono font-semibold text-text-primary hover:border-accent"
+          >
+            <span>{visionStatus?.state ?? "not_loaded"}</span>
+          </button>
           {visionStatus?.repo_id && (
             <span className="break-all text-text-muted">{visionStatus.repo_id}</span>
           )}
         </div>
+
+        {showPipelinePopover && (
+          <div className="absolute left-3 top-full z-30 mt-1 w-80 max-w-[90vw] rounded-panel border border-border-strong bg-surface-1 p-3 text-label font-mono shadow-panel">
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="font-semibold text-text-primary">Two-Stage Pipeline</span>
+              <button
+                type="button"
+                onClick={() => setShowPipelinePopover(false)}
+                className="text-text-muted hover:text-text-primary"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <div className="space-y-1.5 text-text-secondary">
+              <div className="rounded border border-border-subtle bg-surface-2/80 p-1.5">
+                <div className="text-text-muted">Person Detector</div>
+                <div className="break-all text-text-primary">
+                  {visionStatus?.pipeline?.person_detector.repo_id ?? "--"} (
+                  {visionStatus?.pipeline?.person_detector.state ?? "not_loaded"})
+                </div>
+              </div>
+              <div className="rounded border border-border-subtle bg-surface-2/80 p-1.5">
+                <div className="text-text-muted">PPE Detector</div>
+                <div className="break-all text-text-primary">
+                  {visionStatus?.pipeline?.ppe_detector.repo_id ?? "--"} (
+                  {visionStatus?.pipeline?.ppe_detector.state ?? "not_loaded"})
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-label text-text-muted">

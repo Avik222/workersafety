@@ -52,12 +52,12 @@ Game-style isometric construction site (Three.js via `@react-three/fiber` + `@re
 |---|---|
 | V1 | Upload any construction photo (jpg, png, webp, size limit from config) |
 | V2 | Draw custom danger zones by clicking polygon points on a canvas overlay. Multiple zones, undo, delete, cancel |
-| V3 | Run a pre-trained YOLOv8 PPE model downloaded from Hugging Face (no training). Detect persons, hardhats, vests and, when the model has them, explicit violation classes |
-| V4 | Per person: helmet status, vest status (`worn`, `missing`, `unknown`), whether standing in a drawn zone (feet point of the box), per-person risk score and level |
+| V3 | Two-stage pre-trained YOLO pipeline downloaded from Hugging Face (no training): dedicated COCO person detector + PPE detector with per-class thresholds, HSV hi-vis vest heuristic, and head-region inference |
+| V4 | Per person: helmet status, vest status (`worn`, `missing`, `unknown`), evidence label (`detected`, `violation_class`, `color_heuristic`, `inferred_absence`, `none`), whether standing in a drawn zone (feet point of the box), per-person risk score and level |
 | V5 | Scene risk score and level from config weights. Violations list |
-| V6 | Overlay boxes coloured by status, layer toggles, confidence slider, export annotated PNG |
+| V6 | Overlay boxes coloured by status (dashed outline for heuristic/inferred results), layer toggles, confidence slider, export annotated PNG |
 | V7 | Optional "log violations to incident log" (source `vision`) |
-| V8 | Honest model status: loaded model repo, fallback warning, "unknown" when the model cannot tell |
+| V8 | Honest model status: per-stage person and PPE model repos/states, fallback warning when person detector fails, "unknown" when uncertain |
 
 ### 5.3 View 3: Analytics & Architecture
 
@@ -150,6 +150,6 @@ Alert latency = time from the command that caused the change to the incident ins
 ## 12. Known limitations (to state in the presentation)
 
 - All wearable and environmental data is simulated; sensor drift, connectivity loss and comfort issues from the problem statement are discussed but not tested.
-- The PPE model is pre-trained on public datasets; it can fail under dust, glare, night, occlusion and unusual camera angles. "Unknown" is shown instead of guessing when the model cannot tell.
+- The PPE model and COCO person detector are pre-trained on public datasets; they can fail under dust, glare, night, occlusion and unusual camera angles. Colour-heuristic vests and inferred-absence helmets carry lower certainty and are tagged explicitly (`color_heuristic`, `inferred_absence`), while "unknown" is shown when the pipeline cannot tell.
 - Zone drawn in an image uses the feet point of each person box on a flat 2D image, with no depth reasoning.
 - Hazard-classifier metrics are measured against synthetic labels.

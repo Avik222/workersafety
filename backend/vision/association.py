@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 from typing import Any
 
+import numpy as np
+
+from backend.vision.hivis import compute_hivis_ratio
 from backend.vision.models import RawDetection
 
 
@@ -9,7 +12,9 @@ class AssociatedPerson:
     person_id: int
     detection: RawDetection
     helmet_status: str
+    helmet_evidence: str
     vest_status: str
+    vest_evidence: str
     helmet_confidence: float | None
     vest_confidence: float | None
 
@@ -48,27 +53,83 @@ def _is_in_vertical_band(
     return False
 
 
-def _resolve_item_status(
+def _resolve_helmet_status(
     positive_confs: list[float],
     negative_confs: list[float],
     has_positive_class: bool,
     has_negative_class: bool,
     infer_missing: bool,
     ppe_capable: bool,
-) -> tuple[str, float | None]:
+    person_height: float,
+    person_conf: float,
+    head_check_cfg: dict[str, Any] | None,
+    inferred_factor: float,
+) -> tuple[str, str, float | None]:
     if not ppe_capable:
-        return "unknown", None
+        return "unknown", "none", None
 
     best_pos = max(positive_confs) if positive_confs else None
     best_neg = max(negative_confs) if negative_confs else None
 
     if best_pos is not None and (best_neg is None or best_pos >= best_neg):
-        return "worn", best_pos
+        return "worn", "detected", best_pos
     if best_neg is not None:
-        return "missing", best_neg
+        return "missing", "violation_class", best_neg
+
+    head_ok = True
+    if head_check_cfg is not None and (
+        not bool(head_check_cfg.get("enabled", True))
+        or person_height < float(head_check_cfg.get("min_person_height_fraction", 0.0))
+    ):
+        head_ok = False
+
+    if head_ok and not has_negative_class and infer_missing and has_positive_class:
+        return "missing", "inferred_absence", round(person_conf * inferred_factor, 4)
+    return "unknown", "none", None
+
+
+def _resolve_vest_status(
+    positive_confs: list[float],
+    negative_confs: list[float],
+    has_positive_class: bool,
+    has_negative_class: bool,
+    infer_missing: bool,
+    ppe_capable: bool,
+    person_bbox: list[float],
+    person_conf: float,
+    image_bgr: np.ndarray | None,
+    hivis_cfg: dict[str, Any] | None,
+    inferred_factor: float,
+) -> tuple[str, str, float | None]:
+    best_pos = max(positive_confs) if positive_confs else None
+    best_neg = max(negative_confs) if negative_confs else None
+
+    if ppe_capable:
+        if best_pos is not None and (best_neg is None or best_pos >= best_neg):
+            return "worn", "detected", best_pos
+        if best_neg is not None:
+            return "missing", "violation_class", best_neg
+
+    if (
+        hivis_cfg is not None
+        and bool(hivis_cfg.get("enabled", False))
+        and image_bgr is not None
+    ):
+        ratio = compute_hivis_ratio(
+            image_bgr,
+            person_bbox,
+            list(hivis_cfg["torso_y_range"]),
+            list(hivis_cfg["hsv_ranges"]),
+        )
+        if ratio >= float(hivis_cfg["min_ratio"]):
+            return "worn", "color_heuristic", round(person_conf * inferred_factor, 4)
+
+    if not ppe_capable:
+        return "unknown", "none", None
+
     if not has_negative_class and infer_missing and has_positive_class:
-        return "missing", None
-    return "unknown", None
+        return "missing", "inferred_absence", round(person_conf * inferred_factor, 4)
+    return "unknown", "none", None
 
 
 def associate_detections(
@@ -76,6 +137,10 @@ def associate_detections(
     available_roles: set[str],
     ppe_capable: bool,
     association_cfg: dict[str, Any],
+    image_bgr: np.ndarray | None = None,
+    hivis_cfg: dict[str, Any] | None = None,
+    head_check_cfg: dict[str, Any] | None = None,
+    inferred_confidence_factor: float = 0.65,
 ) -> tuple[list[AssociatedPerson], list[int | None]]:
     min_containment = float(association_cfg["min_containment"])
     helmet_top_fraction = float(association_cfg["helmet_top_fraction"])
@@ -119,29 +184,42 @@ def associate_detections(
 
     persons: list[AssociatedPerson] = []
     for p_id, p_det_idx in enumerate(person_indices):
+        p_det = detections[p_det_idx]
+        p_height = max(0.0, p_det.bbox[3] - p_det.bbox[1])
         confs = per_person_confs[p_id]
-        helmet_status, helmet_conf = _resolve_item_status(
+        helmet_status, helmet_evidence, helmet_conf = _resolve_helmet_status(
             confs["helmet"],
             confs["no_helmet"],
             has_positive_class="helmet" in available_roles,
             has_negative_class="no_helmet" in available_roles,
             infer_missing=infer_missing,
             ppe_capable=ppe_capable,
+            person_height=p_height,
+            person_conf=p_det.confidence,
+            head_check_cfg=head_check_cfg,
+            inferred_factor=inferred_confidence_factor,
         )
-        vest_status, vest_conf = _resolve_item_status(
+        vest_status, vest_evidence, vest_conf = _resolve_vest_status(
             confs["vest"],
             confs["no_vest"],
             has_positive_class="vest" in available_roles,
             has_negative_class="no_vest" in available_roles,
             infer_missing=infer_missing,
             ppe_capable=ppe_capable,
+            person_bbox=p_det.bbox,
+            person_conf=p_det.confidence,
+            image_bgr=image_bgr,
+            hivis_cfg=hivis_cfg,
+            inferred_factor=inferred_confidence_factor,
         )
         persons.append(
             AssociatedPerson(
                 person_id=p_id,
-                detection=detections[p_det_idx],
+                detection=p_det,
                 helmet_status=helmet_status,
+                helmet_evidence=helmet_evidence,
                 vest_status=vest_status,
+                vest_evidence=vest_evidence,
                 helmet_confidence=helmet_conf,
                 vest_confidence=vest_conf,
             )

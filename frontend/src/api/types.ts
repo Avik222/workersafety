@@ -5,6 +5,12 @@ export type VisionModelState =
   | "fallback"
   | "unavailable";
 export type PpeStatus = "worn" | "missing" | "unknown";
+export type PpeEvidence =
+  | "detected"
+  | "violation_class"
+  | "color_heuristic"
+  | "inferred_absence"
+  | "none";
 export type DetectionRole =
   | "person"
   | "helmet"
@@ -278,6 +284,12 @@ export interface PublicConfig {
   };
 }
 
+export interface StageModelStatus {
+  repo_id: string | null;
+  filename: string | null;
+  state: VisionModelState;
+}
+
 export interface VisionStatus {
   state: VisionModelState;
   repo_id: string | null;
@@ -286,6 +298,10 @@ export interface VisionStatus {
   ppe_capable: boolean;
   classes: Record<string, string>;
   message: string | null;
+  pipeline?: {
+    person_detector: StageModelStatus;
+    ppe_detector: StageModelStatus;
+  };
 }
 
 export interface DrawnZone {
@@ -308,7 +324,9 @@ export interface ScannedPerson {
   bbox: [number, number, number, number];
   confidence: number;
   helmet: PpeStatus;
+  helmet_evidence?: PpeEvidence;
   vest: PpeStatus;
+  vest_evidence?: PpeEvidence;
   zone_ids: string[];
   risk: ZoneRisk;
 }
@@ -324,6 +342,7 @@ export interface Violation {
   person_id: number;
   type: ViolationType;
   zone_id?: string;
+  evidence?: PpeEvidence;
   confidence: number;
 }
 
@@ -332,6 +351,7 @@ export interface ScanResult {
   model: { repo_id: string | null; is_fallback: boolean; ppe_capable: boolean };
   conf: number;
   inference_ms: number;
+  timings?: { person_ms: number; ppe_ms: number; post_ms: number };
   detections: ScanDetection[];
   persons: ScannedPerson[];
   zones: ScanZoneResult[];
@@ -420,6 +440,13 @@ export interface Benchmarks {
     reported_metrics: Record<string, unknown> | null;
     source_url: string | null;
   };
+  vision_eval?: {
+    n_images: number;
+    kind: "count_proxy";
+    note: string;
+    settings: Record<string, unknown>;
+    metrics: Array<Record<string, unknown>>;
+  } | null;
 }
 
 export interface ArchitectureLayer {

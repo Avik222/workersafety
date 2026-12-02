@@ -3,6 +3,17 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 
+class StageModelStatus(BaseModel):
+    repo_id: str | None = None
+    filename: str | None = None
+    state: str = "not_loaded"
+
+
+class VisionPipelineStatus(BaseModel):
+    person_detector: StageModelStatus = Field(default_factory=StageModelStatus)
+    ppe_detector: StageModelStatus = Field(default_factory=StageModelStatus)
+
+
 class VisionStatus(BaseModel):
     state: str
     repo_id: str | None = None
@@ -11,6 +22,7 @@ class VisionStatus(BaseModel):
     ppe_capable: bool = False
     classes: dict[str, str] = Field(default_factory=dict)
     message: str | None = None
+    pipeline: VisionPipelineStatus = Field(default_factory=VisionPipelineStatus)
 
 
 class RawDetection(BaseModel):
@@ -45,7 +57,9 @@ class ScanPerson(BaseModel):
     bbox: list[float]
     confidence: float
     helmet: str
+    helmet_evidence: str = "none"
     vest: str
+    vest_evidence: str = "none"
     zone_ids: list[str]
     risk: ScanRisk
 
@@ -64,11 +78,18 @@ class ScanScene(BaseModel):
     violation_count: int
 
 
+class ScanTimings(BaseModel):
+    person_ms: float
+    ppe_ms: float
+    post_ms: float
+
+
 class ScanResult(BaseModel):
     image: dict[str, int]
     model: dict[str, Any]
     conf: float
     inference_ms: float
+    timings: ScanTimings
     detections: list[ScanDetection]
     persons: list[ScanPerson]
     zones: list[ScanZoneResult]

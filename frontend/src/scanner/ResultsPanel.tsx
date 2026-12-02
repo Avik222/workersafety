@@ -8,7 +8,7 @@ import {
   XCircle,
 } from "lucide-react";
 
-import type { PpeStatus, ScanResult, Violation } from "../api/types";
+import type { PpeEvidence, PpeStatus, ScanResult, Violation } from "../api/types";
 import { LEVEL_STYLES } from "../lib/levels";
 import { Badge, EmptyState, Panel, PanelHeader, Stat } from "../ui";
 
@@ -20,26 +20,43 @@ interface ResultsPanelProps {
   logIncidentsRequested: boolean;
 }
 
-function PpeStatusBadge({ status }: { status: PpeStatus }) {
+function formatEvidenceText(
+  status: PpeStatus,
+  evidence?: PpeEvidence
+): string {
+  if (status === "unknown" || !evidence || evidence === "none") return status;
+  if (evidence === "color_heuristic") return `${status} (colour check)`;
+  if (evidence === "inferred_absence") return `${status} (inferred)`;
+  return `${status} (detected)`;
+}
+
+function PpeStatusBadge({
+  status,
+  evidence,
+}: {
+  status: PpeStatus;
+  evidence?: PpeEvidence;
+}) {
+  const label = formatEvidenceText(status, evidence);
   if (status === "worn") {
     return (
       <span className="inline-flex items-center gap-1 text-level-low-fg">
-        <CheckCircle2 className="h-3.5 w-3.5" />
-        <span>worn</span>
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+        <span>{label}</span>
       </span>
     );
   }
   if (status === "missing") {
     return (
       <span className="inline-flex items-center gap-1 text-level-critical-fg">
-        <XCircle className="h-3.5 w-3.5" />
-        <span>missing</span>
+        <XCircle className="h-3.5 w-3.5 shrink-0" />
+        <span>{label}</span>
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1 text-text-muted">
-      <HelpCircle className="h-3.5 w-3.5" />
+      <HelpCircle className="h-3.5 w-3.5 shrink-0" />
       <span>unknown</span>
     </span>
   );
@@ -129,6 +146,14 @@ export function ResultsPanel({
           </span>
         </div>
 
+        {result.timings && (
+          <div className="mt-1 flex flex-wrap gap-2 text-label font-mono text-text-muted">
+            <span>person: {result.timings.person_ms.toFixed(0)}ms</span>
+            <span>ppe: {result.timings.ppe_ms.toFixed(0)}ms</span>
+            <span>post: {result.timings.post_ms.toFixed(0)}ms</span>
+          </div>
+        )}
+
         {logIncidentsRequested && (
           <div className="mt-2">
             <Badge variant="accent">
@@ -173,10 +198,16 @@ export function ResultsPanel({
                     >
                       <td className="py-1.5 pr-2 text-text-primary">#{p.id + 1}</td>
                       <td className="py-1.5 pr-2">
-                        <PpeStatusBadge status={p.helmet} />
+                        <PpeStatusBadge
+                          status={p.helmet}
+                          evidence={p.helmet_evidence}
+                        />
                       </td>
                       <td className="py-1.5 pr-2">
-                        <PpeStatusBadge status={p.vest} />
+                        <PpeStatusBadge
+                          status={p.vest}
+                          evidence={p.vest_evidence}
+                        />
                       </td>
                       <td className="py-1.5 pr-2 text-text-secondary">
                         {p.zone_ids.length > 0 ? p.zone_ids.length : "—"}
@@ -191,6 +222,16 @@ export function ResultsPanel({
                 })}
               </tbody>
             </table>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-3 text-label font-mono text-text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-4 border-t-2 border-level-low" />
+              Solid box: detected
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-4 border-t-2 border-dashed border-level-moderate" />
+              Dashed box: colour check / inferred
+            </span>
           </div>
         </Panel>
       )}
@@ -214,6 +255,16 @@ export function ResultsPanel({
               </li>
             ))}
           </ul>
+          <div className="mt-2 flex flex-wrap gap-3 text-label font-mono text-text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-4 border-t-2 border-level-low" />
+              Solid box: detected
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-4 border-t-2 border-dashed border-level-moderate" />
+              Dashed box: colour check / inferred
+            </span>
+          </div>
         </Panel>
       )}
 
@@ -240,6 +291,16 @@ export function ResultsPanel({
                 </div>
               </div>
             ))}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-3 text-label font-mono text-text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-4 border-t-2 border-level-low" />
+              Solid box: detected
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block w-4 border-t-2 border-dashed border-level-moderate" />
+              Dashed box: colour check / inferred
+            </span>
           </div>
         </Panel>
       )}

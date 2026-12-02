@@ -94,3 +94,8 @@ def test_vision_class_aliases_has_five_roles() -> None:
         "vest",
         "no_vest",
     }
+    assert "pipeline" in cfg["vision"]
+    assert "person_detector" in cfg["vision"]["pipeline"]
+    assert "ppe_detector" in cfg["vision"]["pipeline"]
+    assert "hivis" in cfg["vision"]
+    assert "head_check" in cfg["vision"]

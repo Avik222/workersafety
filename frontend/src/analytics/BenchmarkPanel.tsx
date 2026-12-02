@@ -59,7 +59,8 @@ export function BenchmarkPanel({
     );
   }
 
-  const { literature, hazard_model, runtime, vision_model } = benchmarks;
+  const { literature, hazard_model, runtime, vision_model, vision_eval } =
+    benchmarks;
   const hazardRows = hazard_model.available
     ? [
         {
@@ -257,6 +258,24 @@ export function BenchmarkPanel({
             ? JSON.stringify(vision_model.reported_metrics)
             : "Not reported by the model card"}
         </div>
+      </div>
+
+      <div className="rounded-panel border border-border-subtle bg-surface-0/70 p-3 text-body">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-text-primary">
+            Vision Sample Evaluation
+          </div>
+          <Badge variant="status" tone={vision_eval ? "warn" : "info"}>
+            {vision_eval
+              ? `Count-based proxy on ${vision_eval.n_images} hand-verified images, not mAP`
+              : "Not measured"}
+          </Badge>
+        </div>
+        {vision_eval && (
+          <div className="mt-2 font-mono text-label text-text-secondary">
+            {vision_eval.note} (metrics rows: {vision_eval.metrics.length})
+          </div>
+        )}
       </div>
     </Panel>
   );

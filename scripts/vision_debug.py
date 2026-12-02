@@ -28,7 +28,7 @@ def _parse_model_specs(
     if raw_models.strip().lower() == "config":
         specs = [
             (str(c["repo_id"]), str(c["filename"]), False)
-            for c in config["vision"]["model_candidates"]
+            for c in config["vision"]["pipeline"]["ppe_detector"]["candidates"]
         ]
         specs.extend(COCO_REFERENCE_MODELS)
         return specs

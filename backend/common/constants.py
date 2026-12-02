@@ -14,5 +14,12 @@ INCIDENT_SOURCES = ("twin", "vision")
 WORKER_EVENT_TYPES = ("fall", "sos")
 MOVE_MODES = ("walk", "teleport")
 PPE_STATUSES = ("worn", "missing", "unknown")
+PPE_EVIDENCE_TYPES = (
+    "detected",
+    "violation_class",
+    "color_heuristic",
+    "inferred_absence",
+    "none",
+)
 COMPONENT_NAMES = ("gas", "heat", "noise", "heart_rate", "zone_breach", "ppe")
 VISION_MODEL_STATES = ("not_loaded", "loading", "loaded", "fallback", "unavailable")

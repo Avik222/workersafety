@@ -21,6 +21,7 @@ export interface OverlayBoxInstruction {
   height: number;
   highlighted: boolean;
   halo: boolean;
+  dashed: boolean;
 }
 
 function ppeColor(det: ScanDetection): string {
@@ -43,6 +44,10 @@ export function buildOverlayInstructions(
       const color = LEVEL_STYLES[person.risk.level].hex;
       const inZone = person.zone_ids.length > 0;
       const showHalo = layers.violations && inZone;
+      const isHeuristicOrInferred =
+        person.helmet_evidence === "inferred_absence" ||
+        person.vest_evidence === "color_heuristic" ||
+        person.vest_evidence === "inferred_absence";
       instructions.push({
         id: person.id,
         kind: "person",
@@ -54,6 +59,7 @@ export function buildOverlayInstructions(
         height: box.height,
         highlighted: highlightedPersonId === person.id,
         halo: showHalo,
+        dashed: isHeuristicOrInferred,
       });
     }
   }
@@ -75,6 +81,7 @@ export function buildOverlayInstructions(
         height: box.height,
         highlighted: false,
         halo: false,
+        dashed: false,
       });
     }
   } else if (layers.violations) {
@@ -92,6 +99,7 @@ export function buildOverlayInstructions(
         height: box.height,
         highlighted: false,
         halo: false,
+        dashed: false,
       });
     }
   }
@@ -190,7 +198,9 @@ export function drawZonesAndOverlays(
       }
       ctx.strokeStyle = box.color;
       ctx.lineWidth = box.highlighted ? 4 : 2;
+      ctx.setLineDash(box.dashed ? [6, 4] : []);
       ctx.strokeRect(box.x, box.y, box.width, box.height);
+      ctx.setLineDash([]);
 
       ctx.font = "600 11px monospace";
       const textWidth = ctx.measureText(box.label).width;

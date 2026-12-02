@@ -21,6 +21,7 @@ Single source of truth for endpoints, JSON shapes, enums and stream messages. Be
 | WorkerEventType | `fall`, `sos` |
 | MoveMode | `walk`, `teleport` |
 | PpeStatus | `worn`, `missing`, `unknown` |
+| PpeEvidence | `detected`, `violation_class`, `color_heuristic`, `inferred_absence`, `none` |
 | ComponentName | `gas`, `heat`, `noise`, `heart_rate`, `zone_breach`, `ppe` |
 | VisionModelState | `not_loaded`, `loading`, `loaded`, `fallback`, `unavailable` |
 
@@ -297,9 +298,12 @@ Benchmarks:
     "alert_latency_ms": {"n": 0, "p50": null, "p95": null},
     "vision_inference_ms": {"n": 0, "p50": null, "p95": null}
   },
-  "vision_model": {"repo_id": null, "state": "not_loaded", "reported_metrics": null, "source_url": null}
+  "vision_model": {"repo_id": null, "state": "not_loaded", "reported_metrics": null, "source_url": null},
+  "vision_eval": null
 }
 ```
+
+`vision_eval` is `null` or `{"n_images": int, "kind": "count_proxy", "note": str, "settings": {}, "metrics": {}}` from `models/vision_eval.json`, labelled as count-based proxies on hand-verified images.
 
 The zeros above are placeholders in this document; real values come from `models/hazard_metrics.json` and live measurement. `percentiles` are `null` when `n` is 0. `hazard_model.available` is `false` and metric fields are `null` when the file is missing.
 
@@ -328,12 +332,16 @@ VisionStatus:
 ```json
 {
   "state": "loaded",
-  "repo_id": "baskarmother/yolov8-ppe-construction",
-  "filename": "best.pt",
+  "repo_id": "leeyunjai/yolo11-ppe",
+  "filename": "ppe-11s.pt",
   "is_fallback": false,
   "ppe_capable": true,
-  "classes": {"person": "person", "helmet": "hardhat", "no_helmet": "no-hardhat", "vest": "safety vest", "no_vest": "no-safety vest"},
-  "message": null
+  "classes": {"person": "person", "helmet": "helmet", "no_helmet": "no-helmet", "vest": "vest", "no_vest": "no-vest"},
+  "message": null,
+  "pipeline": {
+    "person_detector": {"repo_id": "Ultralytics/YOLOv8", "filename": "yolov8s.pt", "state": "loaded"},
+    "ppe_detector": {"repo_id": "leeyunjai/yolo11-ppe", "filename": "ppe-11s.pt", "state": "loaded"}
+  }
 }
 ```
 
@@ -356,6 +364,7 @@ ScanResult:
   "model": {"repo_id": "baskarmother/yolov8-ppe-construction", "is_fallback": false, "ppe_capable": true},
   "conf": 0.35,
   "inference_ms": 412.5,
+  "timings": {"person_ms": 180.2, "ppe_ms": 210.4, "post_ms": 21.9},
   "detections": [
     {"id": 0, "role": "person", "label": "person", "confidence": 0.91, "bbox": [0.31, 0.22, 0.45, 0.88], "person_id": 0}
   ],
@@ -365,14 +374,16 @@ ScanResult:
       "bbox": [0.31, 0.22, 0.45, 0.88],
       "confidence": 0.91,
       "helmet": "worn",
+      "helmet_evidence": "detected",
       "vest": "missing",
+      "vest_evidence": "violation_class",
       "zone_ids": ["z1"],
       "risk": {"score": 65, "level": "HIGH"}
     }
   ],
   "zones": [{"id": "z1", "name": "Danger zone 1", "person_ids": [0], "risk": {"score": 65, "level": "HIGH"}}],
   "violations": [
-    {"person_id": 0, "type": "no_vest", "confidence": 0.74},
+    {"person_id": 0, "type": "no_vest", "evidence": "violation_class", "confidence": 0.74},
     {"person_id": 0, "type": "in_danger_zone", "zone_id": "z1", "confidence": 0.91}
   ],
   "scene": {"score": 65, "level": "HIGH", "person_count": 1, "violation_count": 2},
@@ -405,3 +416,4 @@ Clients reconnect with backoff. If the socket cannot connect, the UI polls `GET 
 | Date | Change |
 |---|---|
 | initial | First version |
+| 2026-12-02 | Increment 11: two-stage vision pipeline (`VisionStatus.pipeline`, `ScannedPerson.helmet_evidence`/`vest_evidence`, `Violation.evidence`, `ScanResult.timings`, `Benchmarks.vision_eval`, `PpeEvidence` enum) |

@@ -113,6 +113,29 @@ def _load_hazard_metrics(config: dict[str, Any]) -> dict[str, Any]:
         }
 
 
+def _load_vision_eval() -> dict[str, Any] | None:
+    path = models_dir() / "vision_eval.json"
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        n_images = int(data.get("verified_images", 0))
+        if n_images <= 0:
+            return None
+        return {
+            "n_images": n_images,
+            "kind": "count_proxy",
+            "note": data.get(
+                "note",
+                "Count-based proxies on hand-verified images, not mAP.",
+            ),
+            "settings": data.get("best", {}),
+            "metrics": data.get("results", []),
+        }
+    except (OSError, json.JSONDecodeError, TypeError, ValueError):
+        return None
+
+
 def build_analytics_benchmarks(runtime: SiteRuntime) -> dict[str, Any]:
     vision_status = runtime.vision_store.status()
     vision_cfg = runtime.config["vision"]
@@ -137,6 +160,7 @@ def build_analytics_benchmarks(runtime: SiteRuntime) -> dict[str, Any]:
             "reported_metrics": vision_cfg.get("reported_metrics"),
             "source_url": vision_cfg.get("reported_metrics_source_url"),
         },
+        "vision_eval": _load_vision_eval(),
     }
 
 

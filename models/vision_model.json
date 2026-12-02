@@ -1,15 +1,27 @@
 {
   "state": "loaded",
-  "repo_id": "baskarmother/yolov8-ppe-construction",
-  "filename": "best.pt",
+  "repo_id": "leeyunjai/yolo11-ppe",
+  "filename": "ppe-11s.pt",
   "is_fallback": false,
   "ppe_capable": true,
   "classes": {
-    "helmet": "hardhat",
-    "no_helmet": "no-hardhat",
-    "no_vest": "no-safety vest",
+    "helmet": "helmet",
+    "no_helmet": "no-helmet",
+    "no_vest": "no-vest",
     "person": "person",
-    "vest": "safety vest"
+    "vest": "vest"
   },
-  "message": null
+  "message": null,
+  "pipeline": {
+    "person_detector": {
+      "repo_id": "Ultralytics/YOLOv8",
+      "filename": "yolov8s.pt",
+      "state": "loaded"
+    },
+    "ppe_detector": {
+      "repo_id": "leeyunjai/yolo11-ppe",
+      "filename": "ppe-11s.pt",
+      "state": "loaded"
+    }
+  }
 }

@@ -8,6 +8,8 @@ from ultralytics import YOLO
 
 from backend.common.config import load_config
 from backend.common.paths import data_dir, models_dir
+from backend.core.bus import MessageBus
+from backend.db.incidents import IncidentRepository
 from backend.vision.association import associate_detections
 from backend.vision.eval_utils import (
     EVAL_METRICS,
@@ -15,8 +17,9 @@ from backend.vision.eval_utils import (
     format_eval_table,
     parse_labels_yaml,
 )
-from backend.vision.model_store import build_role_map, is_ppe_capable
+from backend.vision.model_store import ModelStore, build_role_map, is_ppe_capable
 from backend.vision.models import RawDetection
+from backend.vision.service import VisionService
 
 DISCOVERED_MODELS = [
     ("Hansung-Cho/yolov8-ppe-detection", "best.pt", False),
@@ -134,7 +137,7 @@ def main() -> None:
 
     specs: list[tuple[str, str, bool]] = [
         (str(c["repo_id"]), str(c["filename"]), False)
-        for c in config["vision"]["model_candidates"]
+        for c in config["vision"]["pipeline"]["ppe_detector"]["candidates"]
     ]
     seen_ids = {s[0] for s in specs}
     for repo_id, fn, coco_only in DISCOVERED_MODELS + COCO_REFERENCE:
@@ -201,6 +204,40 @@ def main() -> None:
                             **proxy,
                         }
                     )
+
+    store = ModelStore(config)
+    store.load()
+    repo = IncidentRepository()
+    repo.init()
+    bus = MessageBus()
+    v2_svc = VisionService(config=config, model_store=store, repository=repo, bus=bus)
+    for conf in conf_options:
+        preds_by_metric = {m: [] for m in EVAL_METRICS}
+        trues_by_metric = {m: [] for m in EVAL_METRICS}
+        for fname, _img_bgr, true_counts in loaded_images:
+            img_bytes = (samples_dir / fname).read_bytes()
+            res = v2_svc.scan(img_bytes, zones=[], conf=conf, log_incidents=False)
+            pred_counts = {
+                "persons": len(res.persons),
+                "helmets_worn": sum(1 for p in res.persons if p.helmet == "worn"),
+                "helmets_missing": sum(1 for p in res.persons if p.helmet == "missing"),
+                "vests_worn": sum(1 for p in res.persons if p.vest == "worn"),
+                "vests_missing": sum(1 for p in res.persons if p.vest == "missing"),
+            }
+            for m in EVAL_METRICS:
+                preds_by_metric[m].append(pred_counts[m])
+                trues_by_metric[m].append(true_counts[m])
+        for m in EVAL_METRICS:
+            proxy = compute_count_proxies(preds_by_metric[m], trues_by_metric[m])
+            rows.append(
+                {
+                    "model": "pipeline_v2",
+                    "imgsz": int(config["vision"]["pipeline"]["ppe_detector"]["imgsz"]),
+                    "conf": conf,
+                    "metric": m,
+                    **proxy,
+                }
+            )
 
     best: dict[str, Any] = {}
     for m in EVAL_METRICS:

@@ -82,7 +82,9 @@ def build_scan_assessment(
                 bbox=person.detection.bbox,
                 confidence=person.detection.confidence,
                 helmet=person.helmet_status,
+                helmet_evidence=person.helmet_evidence,
                 vest=person.vest_status,
+                vest_evidence=person.vest_evidence,
                 zone_ids=in_zone_ids,
                 risk=risk,
             )
@@ -93,6 +95,7 @@ def build_scan_assessment(
                 {
                     "person_id": person.person_id,
                     "type": "no_helmet",
+                    "evidence": person.helmet_evidence,
                     "confidence": person.helmet_confidence
                     if person.helmet_confidence is not None
                     else person.detection.confidence,
@@ -103,6 +106,7 @@ def build_scan_assessment(
                 {
                     "person_id": person.person_id,
                     "type": "no_vest",
+                    "evidence": person.vest_evidence,
                     "confidence": person.vest_confidence
                     if person.vest_confidence is not None
                     else person.detection.confidence,

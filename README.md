@@ -154,6 +154,22 @@ Rerun diagnostics:
 .venv\Scripts\python -m scripts.vision_eval
 ```
 
+### Before vs After Pipeline Upgrade (Increment 11, measured on `sample_vision_test.jpg`)
+
+*(Note: `models/vision_eval.json` reports `verified_images: 0` until you verify `data/samples/labels.yaml` entries; the table below compares `scripts/smoke_vision.py --image data/samples/sample_vision_test.jpg` before and after Increment 11.)*
+
+| Metric (ground truth on `sample_vision_test.jpg`) | Before (Increment 6–10: `baskarmother`, `conf=0.35`) | After (Increment 11: `yolov8s` + `leeyunjai/yolo11-ppe`, `class_conf=0.25`) |
+|---|---|---|
+| Persons detected (true: 3) | **0** | **3** (`0.92, 0.91, 0.91`) |
+| Helmets worn (true: 2) | 0 associated (2 unattached boxes) | **2** (`detected`) |
+| Helmets missing (true: 1) | **0** | **1** (`violation_class`) |
+| Vests worn (true: 2) | **0** | **2** (`detected`) |
+| Vests missing (true: 1) | **0** | **1** (`violation_class`) |
+| Scene violations / score | 0 violations / `0 (LOW)` | **2 violations / `29 (LOW)`** |
+| Total inference time | `1518.56 ms` | `1705.48 ms` |
+
+**Still weak / pending**: Multi-image count-proxy evaluation across diverse real construction photos (`verified_images: 0` in `models/vision_eval.json`), small/distant workers on CPU (`second_pass` at `imgsz=960` adds latency), and lighting/glare edge cases for the HSV hi-vis heuristic.
+
 ## UI design system
 
 - **Tokens** (`frontend/src/index.css`, `frontend/tailwind.config.js`): CSS variables for dark control-room surfaces (`--surface-0`, `--surface-1`, `--surface-2`), borders (`--border-subtle`, `--border-strong`), text (`--text-primary`, `--text-secondary`, `--text-muted`), cyan accent (`--accent`, `--accent-strong`), and WCAG AA level colours (`LOW`, `MODERATE`, `HIGH`, `CRITICAL`). Respects `prefers-reduced-motion`, enforces `:focus-visible` rings, and uses `min-height: 40px` touch targets on coarse pointers.
@@ -172,3 +188,4 @@ Rerun diagnostics:
 - **Increment 8 (2026-11-29) — Done (Project Complete)**: Analytics & Architecture (`backend/core/analytics.py`, `backend/api/analytics.py`, `backend/core/simulator.py`, `backend/db/incidents.py`, `backend/main.py`, `tests/test_api_analytics.py`), frontend (`frontend/src/api/types.ts`, `client.ts`, `frontend/src/analytics/ArchitectureDiagram.tsx`, `BenchmarkPanel.tsx`, `charts/RiskTimeline.tsx`, `charts/BarList.tsx`, `charts/SegmentBar.tsx`, `charts/WorkerStatsTable.tsx`, `frontend/src/views/AnalyticsView.tsx`, `frontend/src/App.tsx`), `scripts/smoke_e2e.py`, `Makefile` (`smoke-e2e`), `docs/DEMO_SCRIPT.md`, `docs/screenshots/` (`twin.png`, `scanner.png`, `analytics.png`), and final `README.md` documentation.
 - **Increment 9 (2026-12-02) — Done**: Responsive frontend & UI design system (`frontend/tailwind.config.js`, `frontend/src/index.css`, `frontend/src/ui/*`, `frontend/src/lib/breakpoints.ts`, `breakpoints.test.ts`, `frontend/src/lib/sceneLayout.ts`, `sceneLayout.test.ts`, `frontend/src/App.tsx`, `frontend/src/views/TwinView.tsx`, `ScannerView.tsx`, `AnalyticsView.tsx`, `frontend/src/twin/SiteScene.tsx`, `DangerZone.tsx`, `WorkerAvatar.tsx`, `frontend/src/panels/*`, `frontend/src/scanner/ZoneCanvas.tsx`, `ResultsPanel.tsx`, `frontend/src/analytics/ArchitectureDiagram.tsx`, `BenchmarkPanel.tsx`, `charts/*`). Added **UI design system** section. Responsive visual QA screenshots in `docs/screenshots/responsive/` are pending manual browser check (`1920x1080`, `1440x900`, `1280x720`, `1024x768`, `768x1024`, `390x844`).
 - **Increment 10 (2026-12-02) — Done**: Vision failure diagnostics & model comparison (`data/samples/.gitkeep`, `data/samples/README.md`, `data/samples/labels.yaml`, `config.yaml` `vision.eval`, `.gitignore`, `backend/vision/eval_utils.py`, `scripts/vision_debug.py`, `scripts/vision_eval.py`, `tests/test_vision_eval.py`, `README.md` **Vision diagnostics**). Production vision pipeline unchanged.
+- **Increment 11 (2026-12-02) — Done**: Two-stage vision pipeline (`config.yaml` `vision.pipeline`, `hivis`, `head_check`, `backend/common/constants.py`, `docs/API_CONTRACT.md`, `docs/PRD.md`, `backend/vision/models.py`, `model_store.py`, `detector.py`, `fusion.py`, `hivis.py`, `association.py`, `scoring.py`, `service.py`, `backend/core/analytics.py`, `tests/test_vision_v2.py`, frontend `types.ts`, `ScannerView.tsx`, `ResultsPanel.tsx`, `overlays.ts`, `BenchmarkPanel.tsx`). Verified `3/3` persons and `2/2` violations on `sample_vision_test.jpg`; multi-image `vision_eval.json` remains `verified_images: 0` until user photos are verified.

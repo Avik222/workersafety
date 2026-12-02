@@ -46,11 +46,31 @@ scenarios:
   - {name: sos_press, label: "SOS pressed", description: "Worker #018 presses SOS", reset: true, events: [{worker_id: "018", type: sos, active: true}]}
 ml: {hazard_model_file: hazard_rf.joblib, metrics_file: hazard_metrics.json, synthetic_samples: 6000, test_size: 0.25, decision_probability: 0.5, rf: {n_estimators: 150, max_depth: 8, random_state: 42}, label_rules: {warn_fraction: 0.6, min_warnings: 2}}
 vision:
-  model_candidates:
-    - {repo_id: "baskarmother/yolov8-ppe-construction", filename: "best.pt"}
-    - {repo_id: "ayushgupta7777/safetyvision-yolov8", filename: "best.pt"}
-    - {repo_id: "mancalazure/construction-ppe-safety", filename: "best.pt"}
-    - {repo_id: "killuminati1/construction-ppe-yolov8", filename: "best.pt"}
+  pipeline:
+    person_detector: {repo_id: "Ultralytics/YOLOv8", filename: "yolov8s.pt", conf: 0.35, imgsz: 640}
+    ppe_detector:
+      candidates:
+        - {repo_id: "leeyunjai/yolo11-ppe", filename: "ppe-11s.pt"}
+        - {repo_id: "Hansung-Cho/yolov8-ppe-detection", filename: "best.pt"}
+        - {repo_id: "melihuzunoglu/ppe-detection", filename: "best.pt"}
+        - {repo_id: "mancalazure/construction-ppe-safety", filename: "best.pt"}
+        - {repo_id: "killuminati1/construction-ppe-yolov8", filename: "best.pt"}
+      imgsz: 640
+      class_conf: {helmet: 0.25, no_helmet: 0.25, vest: 0.25, no_vest: 0.25}
+    person_merge_iou: 0.45
+    augment: false
+    second_pass: {enabled: true, max_person_height_fraction: 0.18, imgsz: 960}
+    inferred_confidence_factor: 0.65
+  hivis:
+    enabled: true
+    torso_y_range: [0.18, 0.62]
+    min_ratio: 0.14
+    hsv_ranges:
+      - {name: yellow_green, lower: [20, 90, 90], upper: [45, 255, 255]}
+      - {name: orange, lower: [5, 110, 100], upper: [20, 255, 255]}
+  head_check:
+    enabled: true
+    min_person_height_fraction: 0.12
   fallback_model: {repo_id: "Ultralytics/YOLOv8", filename: "yolov8n.pt"}
   device: cpu
   imgsz: 640
@@ -62,7 +82,7 @@ vision:
   max_zones: 8
   max_points_per_zone: 64
   max_incidents_per_scan: 10
-  class_aliases: {person: [person], helmet: [hardhat, helmet, hard hat], no_helmet: [no hardhat, no helmet], vest: [safety vest, vest], no_vest: [no safety vest, no vest]}
+  class_aliases: {person: [person, worker, human], helmet: [hardhat, helmet, hard hat, hard_hat], no_helmet: [no hardhat, no helmet], vest: [safety vest, vest], no_vest: [no safety vest, no vest]}
   association: {min_containment: 0.5, helmet_top_fraction: 0.4, vest_y_range: [0.15, 0.7], infer_missing_when_no_violation_class: true}
   person_risk: {no_helmet: 35, no_vest: 25, in_zone: 40, unknown_factor: 0.5}
   scene_aggregation: {max_weight: 0.6, mean_weight: 0.4}
