@@ -73,9 +73,19 @@ def test_scenarios_and_reset() -> None:
 
     gas_state = sim.apply_scenario("gas_leak")
     w042 = next(w for w in gas_state.workers if w.id == "042")
-    assert w042.risk.score == 51
-    assert w042.risk.level == "MODERATE"
+    assert w042.risk.score == 63
+    assert w042.risk.level == "HIGH"
     assert gas_state.scenario == "gas_leak"
+
+    heat_state = sim.apply_scenario("heat_wave")
+    w018_heat = next(w for w in heat_state.workers if w.id == "018")
+    assert w018_heat.risk.score == 65
+    assert w018_heat.risk.level == "HIGH"
+
+    crane_state = sim.apply_scenario("crane_breach")
+    w027 = next(w for w in crane_state.workers if w.id == "027")
+    assert w027.risk.score == 36
+    assert w027.risk.level == "MODERATE"
 
     fall_state = sim.apply_scenario("worker_fall")
     w033 = next(w for w in fall_state.workers if w.id == "033")

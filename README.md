@@ -91,17 +91,18 @@ Follow the 5-minute live walkthrough in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.m
 
 ## Final QA checklist
 
-- [x] `make test` / `pytest -q` passes (45 backend tests)
+- [x] `make test` / `pytest -q` passes (55 backend tests)
 - [x] `make lint` / `ruff check .` passes (0 errors)
-- [x] `cd frontend && npx tsc --noEmit && npm run build && npm test` passes (12 test files, 22 tests)
+- [x] `cd frontend && npx tsc --noEmit && npm run build && npm test` passes (15 test files, 27 tests)
 - [x] `make smoke-e2e` passes against a live server
-- [x] All 3 tabs verified in browser with 0 console errors (`docs/screenshots/`)
-- [ ] Manual real-photo upload & zone-scan test in **Vision Scanner** (pending user photo in browser)
+- [x] `scripts/smoke_vision.py --image data/samples/sample_vision_test.jpg` passes (`3/3` persons, `2/2` violations)
+- [ ] Manual real-photo evaluation (`verified: true` entries in `data/samples/labels.yaml`)
+- [ ] Manual responsive browser QA across `1920x1080`, `1440x900`, `1280x720`, `1024x768`, `768x1024`, `390x844`
 
 ## Limitations
 
 - All wearable and environmental data is simulated; sensor drift, connectivity loss and comfort issues from the problem statement are discussed but not tested.
-- The PPE model is pre-trained on public datasets; it can fail under dust, glare, night, occlusion and unusual camera angles. "Unknown" is shown instead of guessing when the model cannot tell.
+- The two-stage vision pipeline (`Ultralytics/YOLOv8` `yolov8s.pt` + `leeyunjai/yolo11-ppe` `ppe-11s.pt`) uses pre-trained public weights; it can fail under dust, glare, night, occlusion and unusual camera angles. The HSV hi-vis vest heuristic (`color_heuristic`) can miss non-hi-vis vests or trigger on bright yellow/orange backgrounds under unusual lighting, and inferred/heuristic results carry lower confidence (`inferred_confidence_factor: 0.65`) while `"unknown"` is shown when uncertain.
 - Zone drawn in an image uses the feet point of each person box on a flat 2D image, with no depth reasoning.
 - Hazard-classifier metrics are measured against synthetic labels.
 
@@ -125,7 +126,7 @@ Follow the 5-minute live walkthrough in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.m
 
 ## Deviations
 
-- **`gas_leak` scenario score vs. PRD §10 / Increment 2 Step 5**: With the fixed `config.yaml` risk weights (`gas: 25`, `zone_breach: 25`, `high_min: 60`), applying `gas_leak` (`environment: {gas_ppm: 85}`, `zone_pit` `breach_severity: 1.0`, `heat_c: 34.1`) yields `score = 51` (`MODERATE`), rather than `HIGH` or `CRITICAL` (`>= 60`). `config.yaml` was not modified; `tests/test_simulator.py` verifies the exact calculated result (`51`, `MODERATE`).
+- None (the earlier `gas_leak` `MODERATE (51)` deviation was resolved in Increment 12 by adding `heart_rate_bpm: 156` to `gas_leak` in `config.yaml`, yielding `63 (HIGH)`; `heat_wave` yields `65 (HIGH)`, `crane_breach` `36 (MODERATE)`, `worker_fall` `90 (CRITICAL)`, `sos_press` `95 (CRITICAL)`).
 
 ## Vision diagnostics
 
@@ -189,3 +190,4 @@ Rerun diagnostics:
 - **Increment 9 (2026-12-02) — Done**: Responsive frontend & UI design system (`frontend/tailwind.config.js`, `frontend/src/index.css`, `frontend/src/ui/*`, `frontend/src/lib/breakpoints.ts`, `breakpoints.test.ts`, `frontend/src/lib/sceneLayout.ts`, `sceneLayout.test.ts`, `frontend/src/App.tsx`, `frontend/src/views/TwinView.tsx`, `ScannerView.tsx`, `AnalyticsView.tsx`, `frontend/src/twin/SiteScene.tsx`, `DangerZone.tsx`, `WorkerAvatar.tsx`, `frontend/src/panels/*`, `frontend/src/scanner/ZoneCanvas.tsx`, `ResultsPanel.tsx`, `frontend/src/analytics/ArchitectureDiagram.tsx`, `BenchmarkPanel.tsx`, `charts/*`). Added **UI design system** section. Responsive visual QA screenshots in `docs/screenshots/responsive/` are pending manual browser check (`1920x1080`, `1440x900`, `1280x720`, `1024x768`, `768x1024`, `390x844`).
 - **Increment 10 (2026-12-02) — Done**: Vision failure diagnostics & model comparison (`data/samples/.gitkeep`, `data/samples/README.md`, `data/samples/labels.yaml`, `config.yaml` `vision.eval`, `.gitignore`, `backend/vision/eval_utils.py`, `scripts/vision_debug.py`, `scripts/vision_eval.py`, `tests/test_vision_eval.py`, `README.md` **Vision diagnostics**). Production vision pipeline unchanged.
 - **Increment 11 (2026-12-02) — Done**: Two-stage vision pipeline (`config.yaml` `vision.pipeline`, `hivis`, `head_check`, `backend/common/constants.py`, `docs/API_CONTRACT.md`, `docs/PRD.md`, `backend/vision/models.py`, `model_store.py`, `detector.py`, `fusion.py`, `hivis.py`, `association.py`, `scoring.py`, `service.py`, `backend/core/analytics.py`, `tests/test_vision_v2.py`, frontend `types.ts`, `ScannerView.tsx`, `ResultsPanel.tsx`, `overlays.ts`, `BenchmarkPanel.tsx`). Verified `3/3` persons and `2/2` violations on `sample_vision_test.jpg`; multi-image `vision_eval.json` remains `verified_images: 0` until user photos are verified.
+- **Increment 12 (2026-12-02) — Done (Follow-up Increments Complete)**: Tuned `config.yaml` scenarios (`gas_leak` -> `63 HIGH`, `heat_wave` -> `65 HIGH`, `crane_breach` -> `36 MODERATE`, `worker_fall` -> `90 CRITICAL`, `sos_press` -> `95 CRITICAL`), updated `tests/test_simulator.py`, refreshed `docs/DEMO_SCRIPT.md` and `README.md`, and ran full regression (`55` backend tests, `ruff`, `tsc --noEmit`, `vite build`, `27` frontend tests, `smoke_e2e`, `smoke_vision`).

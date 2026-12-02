@@ -35,7 +35,7 @@ Target runtime: **5 minutes**. Keep both servers running before starting:
 - **Action 1**: Click **Worker #042** badge, then drag Worker #042 into the purple **Gas / Excavation Pit** cylinder (or click inside it to walk).
   - Point out the immediate `zone_breach` score jump and incident row in **Incident feed**.
 - **Action 2**: Click **Gas leak** in **Simulated scenarios**.
-  - Point out **Site Gas** jumping to `85 ppm`, **Gas / Excavation Pit** turning red (`Risk: 70`), **Worker #042** updating to `Score: 51 (MODERATE)` inside the pit, and live lines scrolling in **Simulated MQTT stream**.
+  - Point out **Site Gas** jumping to `85 ppm`, **Gas / Excavation Pit** turning red (`Risk: 70`), **Worker #042** updating to `Score: 63 (HIGH)` inside the pit, and live lines scrolling in **Simulated MQTT stream**.
 - **Action 3**: Click **SOS pressed** in **Simulated scenarios** (or **Trigger SOS** in Worker Inspector).
   - Point out the **CRITICAL (95)** badge, flashing **AlertBanner** at the top, **Buzzer On / Muted** wearable alert toggle, and measured `alert_latency_ms` badge in **Incident feed**. Click **Acknowledge** on the banner.
 
@@ -54,13 +54,13 @@ Target runtime: **5 minutes**. Keep both servers running before starting:
 ## 3:15 – 4:15 | 5. AI Vision PPE & Danger-Zone Scanner (Tab 2: Vision Scanner)
 
 - **Click**: **Vision Scanner** tab (`#scanner`).
-- **Action 1**: Show the **Vision Model** chip (`baskarmother/yolov8-ppe-construction`, pre-warmed via **Warm up model**).
-- **Action 2**: Upload a prepared construction photo (click **Upload photo**, drag-and-drop, or paste).
+- **Action 1**: Show the **Vision Model** chip (`leeyunjai/yolo11-ppe`, click the status chip to show the two-stage popover: `Ultralytics/YOLOv8` `yolov8s.pt` person detector + `leeyunjai/yolo11-ppe` `ppe-11s.pt` PPE detector).
+- **Action 2**: Upload `docs/sample_vision_test.jpg` (click **Upload photo**, drag-and-drop, or paste).
 - **Action 3**: In **Draw zone** mode, click 3–4 points around a work area on the canvas and click **Close zone** (or double-click).
 - **Action 4**: Check **Log violations to incident log** and click **Run scan**.
 - **Point out**:
-  - Colour-coded bounding boxes (person risk level, green PPE, red violations, red zone halo).
-  - **Results** column: Scene risk score, inference time in ms, per-person table with explicit `worn` / `missing` / `unknown` labels (never guessing when uncertain), plain-language violations, and **Export annotated image** button.
+  - Colour-coded bounding boxes (solid outline for detected PPE/violations, dashed outline for HSV colour-check vests or inferred helmet absence, red zone halo).
+  - **Results** column: Scene risk score, per-stage timings (`person`, `ppe`, `post`), per-person table with explicit evidence labels (`worn (detected)`, `worn (colour check)`, `missing (inferred)`, `unknown` when uncertain), plain-language violations, and **Export annotated image** button.
 
 ---
 

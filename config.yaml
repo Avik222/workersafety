@@ -39,11 +39,11 @@ alerts:
   exceedance: {gas_ppm: 50, heat_c: 40, noise_db: 100}
 scenarios:
   - {name: all_clear, label: "All clear", description: "Reset site, workers and sensors", reset: true}
-  - {name: gas_leak, label: "Gas leak", description: "Gas spikes and Worker #042 walks into the pit", reset: true, environment: {gas_ppm: 85}, moves: [{worker_id: "042", zone_id: zone_pit, mode: teleport}]}
-  - {name: heat_wave, label: "Heat wave", description: "High heat and noise, Worker #018 heart rate climbs", reset: true, environment: {heat_c: 44, noise_db: 92}, sensors: [{worker_id: "018", heart_rate_bpm: 150}]}
-  - {name: crane_breach, label: "Crane breach", description: "Worker #027 enters the crane swing radius", reset: true, moves: [{worker_id: "027", zone_id: zone_crane, mode: teleport}]}
-  - {name: worker_fall, label: "Worker fall", description: "Worker #033 falls at the scaffold edge", reset: true, moves: [{worker_id: "033", zone_id: zone_scaffold, mode: teleport}], events: [{worker_id: "033", type: fall, active: true}]}
-  - {name: sos_press, label: "SOS pressed", description: "Worker #018 presses SOS", reset: true, events: [{worker_id: "018", type: sos, active: true}]}
+  - {name: gas_leak, label: "Gas leak", description: "Gas spikes, Worker #042 enters the pit with elevated heart rate (HIGH)", reset: true, environment: {gas_ppm: 85}, moves: [{worker_id: "042", zone_id: zone_pit, mode: teleport}], sensors: [{worker_id: "042", heart_rate_bpm: 156}]}
+  - {name: heat_wave, label: "Heat wave", description: "Extreme heat and noise, Worker #018 at scaffold with high heart rate (HIGH)", reset: true, environment: {heat_c: 46, noise_db: 115}, moves: [{worker_id: "018", zone_id: zone_scaffold, mode: teleport}], sensors: [{worker_id: "018", heart_rate_bpm: 170}]}
+  - {name: crane_breach, label: "Crane breach", description: "Worker #027 enters the crane swing radius with elevated heart rate (MODERATE)", reset: true, moves: [{worker_id: "027", zone_id: zone_crane, mode: teleport}], sensors: [{worker_id: "027", heart_rate_bpm: 150}]}
+  - {name: worker_fall, label: "Worker fall", description: "Worker #033 falls at the scaffold edge (CRITICAL)", reset: true, moves: [{worker_id: "033", zone_id: zone_scaffold, mode: teleport}], events: [{worker_id: "033", type: fall, active: true}]}
+  - {name: sos_press, label: "SOS pressed", description: "Worker #018 presses SOS (CRITICAL)", reset: true, events: [{worker_id: "018", type: sos, active: true}]}
 ml: {hazard_model_file: hazard_rf.joblib, metrics_file: hazard_metrics.json, synthetic_samples: 6000, test_size: 0.25, decision_probability: 0.5, rf: {n_estimators: 150, max_depth: 8, random_state: 42}, label_rules: {warn_fraction: 0.6, min_warnings: 2}}
 vision:
   pipeline:
