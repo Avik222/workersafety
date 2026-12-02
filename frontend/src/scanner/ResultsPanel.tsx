@@ -10,6 +10,7 @@ import {
 
 import type { PpeStatus, ScanResult, Violation } from "../api/types";
 import { LEVEL_STYLES } from "../lib/levels";
+import { Badge, EmptyState, Panel, PanelHeader, Stat } from "../ui";
 
 interface ResultsPanelProps {
   result: ScanResult | null;
@@ -22,7 +23,7 @@ interface ResultsPanelProps {
 function PpeStatusBadge({ status }: { status: PpeStatus }) {
   if (status === "worn") {
     return (
-      <span className="inline-flex items-center gap-1 text-emerald-300">
+      <span className="inline-flex items-center gap-1 text-level-low-fg">
         <CheckCircle2 className="h-3.5 w-3.5" />
         <span>worn</span>
       </span>
@@ -30,14 +31,14 @@ function PpeStatusBadge({ status }: { status: PpeStatus }) {
   }
   if (status === "missing") {
     return (
-      <span className="inline-flex items-center gap-1 text-red-300">
+      <span className="inline-flex items-center gap-1 text-level-critical-fg">
         <XCircle className="h-3.5 w-3.5" />
         <span>missing</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-slate-400">
+    <span className="inline-flex items-center gap-1 text-text-muted">
       <HelpCircle className="h-3.5 w-3.5" />
       <span>unknown</span>
     </span>
@@ -66,21 +67,26 @@ export function ResultsPanel({
 }: ResultsPanelProps) {
   if (error) {
     return (
-      <section className="rounded-xl border border-rose-500/50 bg-rose-950/40 p-4 text-xs text-rose-200">
-        <div className="flex items-center gap-2 font-semibold">
-          <AlertOctagon className="h-4 w-4 text-rose-400" />
-          <span>Scan Error</span>
-        </div>
-        <p className="mt-1.5 font-mono leading-relaxed">{error}</p>
-      </section>
+      <Panel className="border-level-critical/60 bg-level-critical-bg">
+        <PanelHeader
+          title="Scan Error"
+          icon={<AlertOctagon className="h-4 w-4 text-level-critical-fg" />}
+        />
+        <p className="font-mono text-body text-level-critical-fg leading-relaxed">
+          {error}
+        </p>
+      </Panel>
     );
   }
 
   if (!result) {
     return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-xs text-slate-400">
-        Upload an image, optionally draw danger zones, and click <strong className="text-slate-200">Run scan</strong> to inspect PPE and zone compliance.
-      </section>
+      <Panel>
+        <EmptyState
+          title="Ready to scan"
+          description="Upload an image, optionally draw danger zones, and click Run scan to inspect PPE and zone compliance."
+        />
+      </Panel>
     );
   }
 
@@ -90,19 +96,17 @@ export function ResultsPanel({
 
   return (
     <div className="space-y-3">
-      <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-200">
-            Scene risk score
-          </span>
-          <span
-            className={`rounded border px-2 py-0.5 text-xs font-mono font-bold ${sceneStyle.bgClass} ${sceneStyle.borderClass} ${sceneStyle.textClass}`}
-          >
-            {result.scene.score} ({result.scene.level})
-          </span>
-        </div>
+      <Panel>
+        <PanelHeader
+          title="Scene risk score"
+          actions={
+            <Badge variant="level" level={result.scene.level}>
+              {result.scene.score} ({result.scene.level})
+            </Badge>
+          }
+        />
 
-        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-0">
           <div
             style={{
               width: `${Math.max(4, Math.min(100, result.scene.score))}%`,
@@ -112,24 +116,13 @@ export function ResultsPanel({
           />
         </div>
 
-        <div className="mt-2.5 grid grid-cols-3 gap-2 text-center font-mono text-xs">
-          <div className="rounded border border-slate-800 bg-slate-950/70 p-1.5">
-            <div className="text-[10px] text-slate-400">Persons</div>
-            <div className="font-semibold text-white">{result.scene.person_count}</div>
-          </div>
-          <div className="rounded border border-slate-800 bg-slate-950/70 p-1.5">
-            <div className="text-[10px] text-slate-400">Violations</div>
-            <div className="font-semibold text-rose-300">
-              {result.scene.violation_count}
-            </div>
-          </div>
-          <div className="rounded border border-slate-800 bg-slate-950/70 p-1.5">
-            <div className="text-[10px] text-slate-400">In zone</div>
-            <div className="font-semibold text-amber-300">{inZoneCount}</div>
-          </div>
+        <div className="mt-2.5 grid grid-cols-3 gap-2">
+          <Stat label="Persons" value={result.scene.person_count} />
+          <Stat label="Violations" value={result.scene.violation_count} />
+          <Stat label="In zone" value={inZoneCount} />
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-label font-mono text-text-muted">
           <span>Inference: {result.inference_ms.toFixed(1)} ms</span>
           <span>
             Image: {result.image.width} x {result.image.height}
@@ -137,61 +130,61 @@ export function ResultsPanel({
         </div>
 
         {logIncidentsRequested && (
-          <div className="mt-2 rounded border border-cyan-500/30 bg-cyan-950/40 px-2 py-1 text-[11px] font-mono text-cyan-200">
-            Logged incidents: {result.logged_incidents}
+          <div className="mt-2">
+            <Badge variant="accent">
+              Logged incidents: {result.logged_incidents}
+            </Badge>
           </div>
         )}
-      </section>
+      </Panel>
 
       {result.persons.length === 0 ? (
-        <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-center text-xs text-slate-300">
-          <Users className="mx-auto mb-1.5 h-5 w-5 text-slate-500" />
-          No people found. Try lowering confidence or a clearer photo.
-        </section>
+        <Panel>
+          <EmptyState
+            icon={<Users className="h-5 w-5" />}
+            title="No people found"
+            description="Try lowering confidence or a clearer photo."
+          />
+        </Panel>
       ) : (
-        <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
-            Detected persons
-          </h3>
+        <Panel>
+          <PanelHeader title="Detected persons" />
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-[11px] font-mono">
+            <table className="w-full min-w-[300px] text-left text-label font-mono">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="py-1 pr-2">ID</th>
-                  <th className="py-1 pr-2">Helmet</th>
-                  <th className="py-1 pr-2">Vest</th>
-                  <th className="py-1 pr-2">Zone</th>
-                  <th className="py-1 text-right">Risk</th>
+                <tr className="border-b border-border-subtle text-text-muted">
+                  <th className="py-1.5 pr-2">ID</th>
+                  <th className="py-1.5 pr-2">Helmet</th>
+                  <th className="py-1.5 pr-2">Vest</th>
+                  <th className="py-1.5 pr-2">Zone</th>
+                  <th className="py-1.5 text-right">Risk</th>
                 </tr>
               </thead>
               <tbody>
                 {result.persons.map((p) => {
-                  const style = LEVEL_STYLES[p.risk.level];
                   const isSelected = selectedPersonId === p.id;
                   return (
                     <tr
                       key={p.id}
                       onClick={() => onSelectPerson(isSelected ? null : p.id)}
-                      className={`cursor-pointer border-b border-slate-800/60 transition ${
-                        isSelected ? "bg-cyan-500/15" : "hover:bg-slate-800/50"
+                      className={`cursor-pointer border-b border-border-subtle/60 transition ${
+                        isSelected ? "bg-accent-strong/20" : "hover:bg-surface-2/60"
                       }`}
                     >
-                      <td className="py-1.5 pr-2 text-white">#{p.id + 1}</td>
+                      <td className="py-1.5 pr-2 text-text-primary">#{p.id + 1}</td>
                       <td className="py-1.5 pr-2">
                         <PpeStatusBadge status={p.helmet} />
                       </td>
                       <td className="py-1.5 pr-2">
                         <PpeStatusBadge status={p.vest} />
                       </td>
-                      <td className="py-1.5 pr-2 text-slate-300">
+                      <td className="py-1.5 pr-2 text-text-secondary">
                         {p.zone_ids.length > 0 ? p.zone_ids.length : "—"}
                       </td>
                       <td className="py-1.5 text-right">
-                        <span
-                          className={`rounded border px-1.5 py-0.2 text-[10px] ${style.bgClass} ${style.borderClass} ${style.textClass}`}
-                        >
+                        <Badge variant="level" level={p.risk.level}>
                           {p.risk.score} {p.risk.level}
-                        </span>
+                        </Badge>
                       </td>
                     </tr>
                   );
@@ -199,65 +192,56 @@ export function ResultsPanel({
               </tbody>
             </table>
           </div>
-        </section>
+        </Panel>
       )}
 
       {result.violations.length > 0 && (
-        <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-          <div className="mb-2 flex items-center gap-1.5">
-            <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
-              Violations ({result.violations.length})
-            </h3>
-          </div>
-          <ul className="space-y-1 text-xs text-rose-200">
+        <Panel>
+          <PanelHeader
+            title={`Violations (${result.violations.length})`}
+            icon={<ShieldAlert className="h-3.5 w-3.5 text-level-critical" />}
+          />
+          <ul className="space-y-1.5 text-body text-level-critical-fg">
             {result.violations.map((v, idx) => (
               <li
                 key={idx}
-                className="flex items-center justify-between rounded border border-rose-500/30 bg-rose-950/30 px-2 py-1"
+                className="flex items-center justify-between gap-2 rounded-control border border-level-critical/40 bg-level-critical-bg/60 px-2.5 py-1.5"
               >
                 <span>{formatViolationText(v, zoneNames)}</span>
-                <span className="font-mono text-[10px] text-rose-300">
+                <span className="font-mono text-label shrink-0">
                   {(v.confidence * 100).toFixed(0)}%
                 </span>
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
       )}
 
       {result.zones.length > 0 && (
-        <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-          <div className="mb-2 flex items-center gap-1.5">
-            <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
-              Zone summary
-            </h3>
-          </div>
-          <div className="space-y-1.5 text-xs">
-            {result.zones.map((z) => {
-              const style = LEVEL_STYLES[z.risk.level];
-              return (
-                <div
-                  key={z.id}
-                  className="flex items-center justify-between rounded border border-slate-800 bg-slate-950/60 px-2.5 py-1.5"
-                >
-                  <span className="text-slate-200">{z.name}</span>
-                  <div className="flex items-center gap-2 font-mono text-[11px]">
-                    <span className="text-slate-400">
-                      {z.person_ids.length} inside
-                    </span>
-                    <span
-                      className={`rounded border px-1.5 py-0.2 text-[10px] ${style.bgClass} ${style.borderClass} ${style.textClass}`}
-                    >
-                      {z.risk.score} {z.risk.level}
-                    </span>
-                  </div>
+        <Panel>
+          <PanelHeader
+            title="Zone summary"
+            icon={<AlertTriangle className="h-3.5 w-3.5 text-level-moderate" />}
+          />
+          <div className="space-y-1.5 text-body">
+            {result.zones.map((z) => (
+              <div
+                key={z.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border-subtle bg-surface-2/70 px-2.5 py-1.5"
+              >
+                <span className="text-text-primary">{z.name}</span>
+                <div className="flex items-center gap-2 font-mono text-label">
+                  <span className="text-text-muted">
+                    {z.person_ids.length} inside
+                  </span>
+                  <Badge variant="level" level={z.risk.level}>
+                    {z.risk.score} {z.risk.level}
+                  </Badge>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
-        </section>
+        </Panel>
       )}
     </div>
   );

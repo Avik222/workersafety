@@ -4,10 +4,13 @@ import { RotateCcw, Sliders } from "lucide-react";
 import { resetSite, setEnvironment } from "../api/client";
 import type { Environment, PublicConfig } from "../api/types";
 import { useDebouncedCallback } from "../lib/debounce";
+import { Button, CollapsiblePanel, Field, Slider } from "../ui";
 
 interface EnvironmentPanelProps {
   config: PublicConfig;
   environment: Environment;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
   onReset?: () => void;
 }
 
@@ -22,6 +25,8 @@ const ENV_FIELDS: Array<{ key: EnvKey; label: string }> = [
 export function EnvironmentPanel({
   config,
   environment,
+  collapsible = false,
+  defaultOpen = true,
   onReset,
 }: EnvironmentPanelProps) {
   const [localEnv, setLocalEnv] = useState<Environment>(environment);
@@ -59,39 +64,37 @@ export function EnvironmentPanel({
   };
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-      <div className="mb-2.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <Sliders className="h-3.5 w-3.5 text-cyan-400" />
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
-            Simulated site sensors
-          </h2>
-        </div>
-        <button
-          type="button"
+    <CollapsiblePanel
+      title="Simulated site sensors"
+      icon={<Sliders className="h-3.5 w-3.5 text-accent" />}
+      collapsible={collapsible}
+      defaultOpen={defaultOpen}
+      actions={
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => void handleReset()}
           disabled={resetting}
-          className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-200 hover:border-cyan-500/60 hover:text-cyan-200 disabled:opacity-50"
         >
           <RotateCcw className="h-3 w-3" />
           <span>Reset</span>
-        </button>
-      </div>
-
-      <div className="space-y-2.5">
+        </Button>
+      }
+    >
+      <div className="space-y-3">
         {ENV_FIELDS.map(({ key, label }) => {
           const range = config.sensor_ranges[key];
           const val = localEnv[key];
+          const inputId = `env-slider-${key}`;
           return (
-            <div key={key} className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">{label}</span>
-                <span className="font-mono text-cyan-300">
-                  {val.toFixed(range.step < 1 ? 1 : 0)} {range.unit}
-                </span>
-              </div>
-              <input
-                type="range"
+            <Field
+              key={key}
+              label={label}
+              htmlFor={inputId}
+              valueText={`${val.toFixed(range.step < 1 ? 1 : 0)} ${range.unit}`}
+            >
+              <Slider
+                id={inputId}
                 aria-label={label}
                 min={range.min}
                 max={range.max}
@@ -101,9 +104,8 @@ export function EnvironmentPanel({
                 onPointerUp={() => setActiveKey(null)}
                 onBlur={() => setActiveKey(null)}
                 onChange={(e) => handleSliderChange(key, Number(e.target.value))}
-                className="h-1.5 w-full cursor-pointer accent-cyan-400"
               />
-              <div className="flex justify-between text-[10px] font-mono text-slate-500">
+              <div className="flex justify-between text-label font-mono text-text-muted">
                 <span>
                   {range.min} {range.unit}
                 </span>
@@ -111,10 +113,10 @@ export function EnvironmentPanel({
                   {range.max} {range.unit}
                 </span>
               </div>
-            </div>
+            </Field>
           );
         })}
       </div>
-    </section>
+    </CollapsiblePanel>
   );
 }

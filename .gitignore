@@ -6,9 +6,16 @@ node_modules
 frontend/dist
 data/incidents.db*
 data/uploads
+data/debug
+data/samples/*.jpg
+data/samples/*.jpeg
+data/samples/*.png
+data/samples/*.webp
 models/*.pt
 models/*.onnx
 models/*.joblib
+models/vision_eval.json
+models/models--*
 .env
 *.log
 ANTIGRAVITY_INCREMENTS.md 

@@ -1,5 +1,6 @@
 import type { RiskLevel } from "../../api/types";
 import { LEVEL_STYLES } from "../../lib/levels";
+import { EmptyState, Panel, PanelHeader } from "../../ui";
 
 interface SegmentBarProps {
   title: string;
@@ -17,15 +18,17 @@ export function SegmentBar({ title, bySeverity, emptyHint }: SegmentBarProps) {
   const total = entries.reduce((acc, e) => acc + e.count, 0);
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
-      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-200">
-        {title}
-      </h3>
+    <Panel className="p-4">
+      <PanelHeader title={title} />
       {total === 0 ? (
-        <p className="text-xs text-slate-400">{emptyHint}</p>
+        <EmptyState title="No incidents logged" description={emptyHint} />
       ) : (
         <div className="space-y-3">
-          <div className="flex h-4 w-full overflow-hidden rounded-full bg-slate-800">
+          <p className="sr-only">
+            {title}:{" "}
+            {entries.map((e) => `${e.level} ${e.count}`).join(", ")}.
+          </p>
+          <div className="flex h-4 w-full overflow-hidden rounded-full bg-surface-0">
             {entries.map(({ level, count }) => (
               <div
                 key={level}
@@ -38,9 +41,12 @@ export function SegmentBar({ title, bySeverity, emptyHint }: SegmentBarProps) {
               />
             ))}
           </div>
-          <div className="flex flex-wrap gap-3 text-xs font-mono">
+          <div className="flex flex-wrap gap-3 text-label font-mono">
             {entries.map(({ level, count }) => (
-              <span key={level} className="inline-flex items-center gap-1.5 text-slate-200">
+              <span
+                key={level}
+                className="inline-flex items-center gap-1.5 text-text-primary"
+              >
                 <span
                   style={{ backgroundColor: LEVEL_STYLES[level].hex }}
                   className="h-2.5 w-2.5 rounded-full inline-block"
@@ -51,6 +57,6 @@ export function SegmentBar({ title, bySeverity, emptyHint }: SegmentBarProps) {
           </div>
         </div>
       )}
-    </section>
+    </Panel>
   );
 }

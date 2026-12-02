@@ -1,6 +1,7 @@
 import { RefreshCw } from "lucide-react";
 
 import type { Benchmarks, LatencyPercentileStats } from "../api/types";
+import { Badge, Button, Panel, PanelHeader, Skeleton, Stat } from "../ui";
 
 interface BenchmarkPanelProps {
   benchmarks: Benchmarks | null;
@@ -21,24 +22,26 @@ function LatencyCard({
   stats: LatencyPercentileStats;
 }) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 font-mono text-xs">
-      <div className="text-[11px] text-slate-400">{title}</div>
-      <div className="mt-1.5 flex items-baseline justify-between">
-        <span className="text-slate-300">
-          p50:{" "}
-          <strong className="text-cyan-300">
-            {stats.p50 !== null ? `${stats.p50} ms` : "--"}
-          </strong>
-        </span>
-        <span className="text-slate-300">
-          p95:{" "}
-          <strong className="text-amber-300">
-            {stats.p95 !== null ? `${stats.p95} ms` : "--"}
-          </strong>
-        </span>
-      </div>
-      <div className="mt-1 text-[10px] text-slate-500">n = {stats.n}</div>
-    </div>
+    <Stat
+      label={title}
+      value={
+        <div className="flex items-baseline justify-between gap-2">
+          <span>
+            p50:{" "}
+            <strong className="text-accent">
+              {stats.p50 !== null ? `${stats.p50} ms` : "--"}
+            </strong>
+          </span>
+          <span>
+            p95:{" "}
+            <strong className="text-level-moderate-fg">
+              {stats.p95 !== null ? `${stats.p95} ms` : "--"}
+            </strong>
+          </span>
+        </div>
+      }
+      sublabel={`n = ${stats.n}`}
+    />
   );
 }
 
@@ -49,61 +52,109 @@ export function BenchmarkPanel({
 }: BenchmarkPanelProps) {
   if (!benchmarks) {
     return (
-      <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-xs text-slate-400">
-        Loading benchmarks...
-      </section>
+      <Panel className="p-4">
+        <PanelHeader title="Benchmarks & Honest Metrics" />
+        <Skeleton className="h-40" />
+      </Panel>
     );
   }
 
   const { literature, hazard_model, runtime, vision_model } = benchmarks;
+  const hazardRows = hazard_model.available
+    ? [
+        {
+          metric: "Precision",
+          rf: formatPct(hazard_model.precision),
+          rule: formatPct(hazard_model.rule_baseline?.precision),
+        },
+        {
+          metric: "Recall",
+          rf: formatPct(hazard_model.recall),
+          rule: formatPct(hazard_model.rule_baseline?.recall),
+        },
+        {
+          metric: "F1 Score",
+          rf: formatPct(hazard_model.f1),
+          rule: formatPct(hazard_model.rule_baseline?.f1),
+        },
+        {
+          metric: "False Alarm Rate",
+          rf: formatPct(hazard_model.false_alarm_rate),
+          rule: formatPct(hazard_model.rule_baseline?.false_alarm_rate),
+        },
+      ]
+    : [];
 
   return (
-    <section className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/80 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-100">
-          Benchmarks &amp; Honest Metrics
-        </h2>
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={refreshing}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1 text-xs text-slate-200 hover:border-cyan-500/60 disabled:opacity-50"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-          <span>Refresh benchmarks</span>
-        </button>
-      </div>
+    <Panel className="space-y-4 p-4">
+      <PanelHeader
+        title="Benchmarks & Honest Metrics"
+        actions={
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onRefresh}
+            disabled={refreshing}
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            <span>Refresh benchmarks</span>
+          </Button>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+        <div className="rounded-panel border border-border-subtle bg-surface-0/70 p-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-primary">
               Literature Benchmarks (Cited)
             </h3>
-            <span className="text-[10px] font-mono text-amber-300">
+            <span className="text-label font-mono text-level-moderate-fg">
               Published on external datasets, not measured here
             </span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+
+          <div className="space-y-2 sm:hidden">
+            {literature.map((row) => (
+              <div
+                key={row.ref}
+                className="rounded-control border border-border-subtle bg-surface-2/70 p-2.5 text-body"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-accent">{row.ref}</span>
+                  <span className="font-mono font-semibold text-level-low-fg">
+                    {row.metric}: {row.value}
+                    {row.unit}
+                  </span>
+                </div>
+                <div className="mt-1 text-text-primary">{row.name}</div>
+                <div className="mt-0.5 text-label text-text-muted">{row.note}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto">
+            <table className="w-full text-left text-body">
               <thead>
-                <tr className="border-b border-slate-800 font-mono text-[11px] text-slate-400">
-                  <th className="py-1 pr-2">Ref</th>
-                  <th className="py-1 pr-2">Method</th>
-                  <th className="py-1 pr-2">Metric</th>
-                  <th className="py-1 text-right">Value</th>
+                <tr className="border-b border-border-subtle font-mono text-label text-text-muted">
+                  <th className="py-1.5 pr-2">Ref</th>
+                  <th className="py-1.5 pr-2">Method</th>
+                  <th className="py-1.5 pr-2">Metric</th>
+                  <th className="py-1.5 text-right">Value</th>
                 </tr>
               </thead>
               <tbody>
                 {literature.map((row) => (
-                  <tr key={row.ref} className="border-b border-slate-800/60 text-slate-200">
-                    <td className="py-1.5 pr-2 font-mono text-cyan-300">{row.ref}</td>
+                  <tr
+                    key={row.ref}
+                    className="border-b border-border-subtle/60 text-text-primary"
+                  >
+                    <td className="py-1.5 pr-2 font-mono text-accent">{row.ref}</td>
                     <td className="py-1.5 pr-2">
                       <div>{row.name}</div>
-                      <div className="text-[10px] text-slate-400">{row.note}</div>
+                      <div className="text-label text-text-muted">{row.note}</div>
                     </td>
                     <td className="py-1.5 pr-2 font-mono">{row.metric}</td>
-                    <td className="py-1.5 text-right font-mono font-semibold text-emerald-300">
+                    <td className="py-1.5 text-right font-mono font-semibold text-level-low-fg">
                       {row.value}
                       {row.unit}
                     </td>
@@ -114,73 +165,63 @@ export function BenchmarkPanel({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+        <div className="rounded-panel border border-border-subtle bg-surface-0/70 p-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-primary">
               Hazard Classifier vs Rule Baseline
             </h3>
-            <span className="rounded border border-amber-400/50 bg-amber-950/60 px-2 py-0.5 text-[10px] font-mono font-semibold text-amber-200">
+            <Badge variant="status" tone="warn">
               Synthetic data
-            </span>
+            </Badge>
           </div>
 
           {!hazard_model.available ? (
-            <p className="text-xs text-slate-400">
-              Hazard model metrics file not found. Run <code className="text-cyan-300">make train-ml</code>.
+            <p className="text-body text-text-muted">
+              Hazard model metrics file not found. Run{" "}
+              <code className="text-accent">make train-ml</code>.
             </p>
           ) : (
-            <div className="space-y-2">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left font-mono text-xs">
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-2 gap-2 sm:hidden">
+                {hazardRows.map((row) => (
+                  <div
+                    key={row.metric}
+                    className="rounded-control border border-border-subtle bg-surface-2/70 p-2 font-mono text-label"
+                  >
+                    <div className="text-text-muted">{row.metric}</div>
+                    <div className="mt-0.5 text-accent">RF: {row.rf}</div>
+                    <div className="text-text-secondary">Rule: {row.rule}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left font-mono text-body">
                   <thead>
-                    <tr className="border-b border-slate-800 text-[11px] text-slate-400">
-                      <th className="py-1 pr-2">Metric</th>
-                      <th className="py-1 pr-2 text-right">RandomForest</th>
-                      <th className="py-1 text-right">Rule Baseline</th>
+                    <tr className="border-b border-border-subtle text-label text-text-muted">
+                      <th className="py-1.5 pr-2">Metric</th>
+                      <th className="py-1.5 pr-2 text-right">RandomForest</th>
+                      <th className="py-1.5 text-right">Rule Baseline</th>
                     </tr>
                   </thead>
-                  <tbody className="text-slate-200">
-                    <tr className="border-b border-slate-800/60">
-                      <td className="py-1 pr-2">Precision</td>
-                      <td className="py-1 pr-2 text-right text-cyan-300">
-                        {formatPct(hazard_model.precision)}
-                      </td>
-                      <td className="py-1 text-right">
-                        {formatPct(hazard_model.rule_baseline?.precision)}
-                      </td>
-                    </tr>
-                    <tr className="border-b border-slate-800/60">
-                      <td className="py-1 pr-2">Recall</td>
-                      <td className="py-1 pr-2 text-right text-cyan-300">
-                        {formatPct(hazard_model.recall)}
-                      </td>
-                      <td className="py-1 text-right">
-                        {formatPct(hazard_model.rule_baseline?.recall)}
-                      </td>
-                    </tr>
-                    <tr className="border-b border-slate-800/60">
-                      <td className="py-1 pr-2">F1 Score</td>
-                      <td className="py-1 pr-2 text-right text-cyan-300">
-                        {formatPct(hazard_model.f1)}
-                      </td>
-                      <td className="py-1 text-right">
-                        {formatPct(hazard_model.rule_baseline?.f1)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-1 pr-2">False Alarm Rate</td>
-                      <td className="py-1 pr-2 text-right text-cyan-300">
-                        {formatPct(hazard_model.false_alarm_rate)}
-                      </td>
-                      <td className="py-1 text-right">
-                        {formatPct(hazard_model.rule_baseline?.false_alarm_rate)}
-                      </td>
-                    </tr>
+                  <tbody className="text-text-primary">
+                    {hazardRows.map((row) => (
+                      <tr key={row.metric} className="border-b border-border-subtle/60">
+                        <td className="py-1.5 pr-2">{row.metric}</td>
+                        <td className="py-1.5 pr-2 text-right text-accent">
+                          {row.rf}
+                        </td>
+                        <td className="py-1.5 text-right">{row.rule}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
-              <div className="rounded border border-amber-500/30 bg-amber-950/30 px-2.5 py-1.5 text-[11px] text-amber-200">
-                {hazard_model.caveat ?? "Measured against synthetic labels, not real incidents."} (n_train={hazard_model.n_train}, n_test={hazard_model.n_test})
+
+              <div className="rounded-control border border-level-moderate/40 bg-level-moderate-bg/60 px-2.5 py-1.5 text-label text-level-moderate-fg">
+                {hazard_model.caveat ??
+                  "Measured against synthetic labels, not real incidents."}{" "}
+                (n_train={hazard_model.n_train}, n_test={hazard_model.n_test})
               </div>
             </div>
           )}
@@ -202,21 +243,21 @@ export function BenchmarkPanel({
         />
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs">
+      <div className="rounded-panel border border-border-subtle bg-surface-0/70 p-3 text-body">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="font-semibold uppercase tracking-wider text-slate-200">
+          <div className="text-xs font-semibold uppercase tracking-wider text-text-primary">
             Vision Model Card Metrics
           </div>
-          <div className="font-mono text-slate-300">
+          <div className="font-mono text-label text-text-secondary">
             {vision_model.repo_id ?? "No model loaded"} ({vision_model.state})
           </div>
         </div>
-        <div className="mt-1.5 font-mono text-slate-400">
+        <div className="mt-1.5 font-mono text-label text-text-muted">
           {vision_model.reported_metrics
             ? JSON.stringify(vision_model.reported_metrics)
             : "Not reported by the model card"}
         </div>
       </div>
-    </section>
+    </Panel>
   );
 }

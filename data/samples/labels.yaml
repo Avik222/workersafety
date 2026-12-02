@@ -1,0 +1,8 @@
+images:
+  sample_vision_test.jpg:
+    verified: false
+    persons: 3
+    helmets_worn: 2
+    helmets_missing: 1
+    vests_worn: 2
+    vests_missing: 1

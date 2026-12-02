@@ -5,7 +5,6 @@ import * as THREE from "three";
 
 import type { Worker } from "../api/types";
 import { dampNumber } from "../lib/interpolate";
-import { RiskBadge } from "./RiskBadge";
 
 interface WorkerAvatarProps {
   worker: Worker;
@@ -111,7 +110,9 @@ export function WorkerAvatar({
 
           {worker.sensors.helmet_on && (
             <mesh position={[0, 1.8, 0]} castShadow>
-              <sphereGeometry args={[0.27, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+              <sphereGeometry
+                args={[0.27, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]}
+              />
               <meshStandardMaterial color="#f8fafc" roughness={0.4} />
             </mesh>
           )}
@@ -130,8 +131,6 @@ export function WorkerAvatar({
             <meshBasicMaterial color="#ef4444" side={THREE.DoubleSide} />
           </mesh>
         )}
-
-        <RiskBadge worker={worker} isSelected={isSelected} onSelect={onSelect} />
       </group>
     </>
   );

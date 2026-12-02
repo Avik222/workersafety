@@ -28,6 +28,7 @@ import {
   createZoneDrawingState,
   zoneDrawingReducer,
 } from "../scanner/zoneReducer";
+import { Badge, Button, Panel, PanelHeader, Skeleton, Slider, Toggle } from "../ui";
 
 export function ScannerView() {
   const { config, loading, error: configError } = usePublicConfig();
@@ -228,17 +229,18 @@ export function ScannerView() {
 
   if (loading) {
     return (
-      <div className="flex h-96 items-center justify-center text-sm font-mono text-cyan-300">
-        Loading Vision Scanner configuration...
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <Skeleton className="h-[52dvh]" />
+        <Skeleton className="h-64" />
       </div>
     );
   }
 
   if (configError || !config) {
     return (
-      <div className="flex h-96 items-center justify-center text-sm font-mono text-rose-300">
+      <Panel className="border-level-critical/40 bg-level-critical-bg text-body font-mono text-level-critical-fg">
         Failed to load configuration: {configError ?? "Unknown error"}
-      </div>
+      </Panel>
     );
   }
 
@@ -249,37 +251,35 @@ export function ScannerView() {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-2.5">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-          <Cpu className="h-4 w-4 text-cyan-400" />
-          <span className="text-slate-300">Vision Model:</span>
-          <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 text-cyan-200">
-            {visionStatus?.state ?? "not_loaded"}
-          </span>
+      <Panel className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-2 text-label font-mono">
+          <Cpu className="h-4 w-4 text-accent" />
+          <span className="text-text-secondary">Vision Model:</span>
+          <Badge variant="accent">{visionStatus?.state ?? "not_loaded"}</Badge>
           {visionStatus?.repo_id && (
-            <span className="text-slate-400">{visionStatus.repo_id}</span>
+            <span className="break-all text-text-muted">{visionStatus.repo_id}</span>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] text-slate-400">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-label text-text-muted">
             First scan may take longer while model weights download.
           </span>
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="sm"
             disabled={warmingUp}
             onClick={() => void handleWarmup()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-950/60 px-3 py-1 text-xs font-medium text-cyan-200 hover:bg-cyan-900/60 disabled:opacity-50"
           >
             {warmingUp && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             <span>{warmingUp ? "Warming up..." : "Warm up model"}</span>
-          </button>
+          </Button>
         </div>
-      </div>
+      </Panel>
 
       {showFallbackWarning && (
-        <div className="flex items-center gap-2 rounded-xl border border-amber-500/50 bg-amber-950/50 px-3 py-2 text-xs text-amber-200">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+        <div className="flex items-start sm:items-center gap-2 rounded-panel border border-level-moderate/50 bg-level-moderate-bg px-3 py-2 text-body text-level-moderate-fg">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 sm:mt-0" />
           <span>
             {visionStatus.message ??
               "Using person-only fallback model. Helmet and vest status will be reported as unknown."}
@@ -287,9 +287,9 @@ export function ScannerView() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="space-y-3 min-w-0">
+          <Panel className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <input
                 ref={fileInputRef}
@@ -301,100 +301,88 @@ export function ScannerView() {
                 }}
                 className="hidden"
               />
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="md"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/50 bg-cyan-500/20 px-3 py-1.5 text-xs font-semibold text-cyan-100 hover:bg-cyan-500/30"
               >
                 <Upload className="h-3.5 w-3.5" />
                 <span>Upload photo</span>
-              </button>
+              </Button>
 
-              <button
-                type="button"
-                onClick={() => setMode("draw")}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs ${
-                  mode === "draw"
-                    ? "border-rose-400 bg-rose-500/20 text-rose-100"
-                    : "border-slate-700 bg-slate-800 text-slate-300"
-                }`}
+              <Toggle
+                pressed={mode === "draw"}
+                activeTone="danger"
+                onToggle={() => setMode("draw")}
               >
                 <PenTool className="h-3.5 w-3.5" />
                 <span>Draw zone</span>
-              </button>
+              </Toggle>
 
-              <button
-                type="button"
-                onClick={() => setMode("view")}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs ${
-                  mode === "view"
-                    ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
-                    : "border-slate-700 bg-slate-800 text-slate-300"
-                }`}
+              <Toggle
+                pressed={mode === "view"}
+                activeTone="accent"
+                onToggle={() => setMode("view")}
               >
                 <Eye className="h-3.5 w-3.5" />
                 <span>View</span>
-              </button>
+              </Toggle>
 
               {zoneState.draftPoints.length > 0 && (
                 <>
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => dispatchZone({ type: "undo_vertex" })}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-xs text-slate-200"
                   >
                     <Undo2 className="h-3.5 w-3.5" />
                     <span>Undo</span>
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
                     disabled={zoneState.draftPoints.length < 3}
                     onClick={() => dispatchZone({ type: "close_zone" })}
-                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/50 bg-emerald-950/60 px-2 py-1.5 text-xs text-emerald-200 disabled:opacity-40"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>Close zone</span>
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => dispatchZone({ type: "cancel_draft" })}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-xs text-slate-300"
                   >
                     <X className="h-3.5 w-3.5" />
                     <span>Cancel</span>
-                  </button>
+                  </Button>
                 </>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+            <div className="flex flex-wrap items-center gap-1.5">
               {(["persons", "ppe", "violations", "zones"] as const).map((key) => (
-                <button
+                <Toggle
                   key={key}
-                  type="button"
-                  onClick={() =>
+                  pressed={layers[key]}
+                  onToggle={() =>
                     setLayers((prev) => ({ ...prev, [key]: !prev[key] }))
                   }
-                  className={`rounded-full border px-2 py-0.5 capitalize ${
-                    layers[key]
-                      ? "border-cyan-400/60 bg-cyan-500/20 text-cyan-200"
-                      : "border-slate-700 bg-slate-800 text-slate-400"
-                  }`}
+                  className="rounded-full px-2.5 py-0.5 font-mono text-label capitalize"
                 >
                   {key}
-                </button>
+                </Toggle>
               ))}
             </div>
-          </div>
+          </Panel>
 
           {uploadError && (
-            <div className="rounded-lg border border-rose-500/50 bg-rose-950/50 px-3 py-2 text-xs text-rose-200">
+            <div className="rounded-control border border-level-critical/60 bg-level-critical-bg px-3 py-2 text-body text-level-critical-fg">
               {uploadError}
             </div>
           )}
 
           {zoneState.notice && (
-            <div className="rounded-lg border border-amber-500/50 bg-amber-950/50 px-3 py-1.5 text-xs text-amber-200">
+            <div className="rounded-control border border-level-moderate/60 bg-level-moderate-bg px-3 py-1.5 text-body text-level-moderate-fg">
               {zoneState.notice}
             </div>
           )}
@@ -425,56 +413,56 @@ export function ScannerView() {
                 const file = e.dataTransfer.files?.[0];
                 if (file) handleFileAccepted(file);
               }}
-              className={`flex h-[440px] flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition ${
+              className={`flex h-[46dvh] sm:h-[52dvh] lg:h-[calc(100dvh-310px)] min-h-[280px] max-h-[620px] flex-col items-center justify-center rounded-panel border-2 border-dashed p-6 text-center transition ${
                 dragOver
-                  ? "border-cyan-400 bg-cyan-950/30"
-                  : "border-slate-700 bg-slate-900/50"
+                  ? "border-accent bg-accent-strong/15"
+                  : "border-border-strong bg-surface-1/60"
               }`}
             >
-              <Upload className="mb-2 h-8 w-8 text-cyan-400" />
-              <p className="text-sm font-medium text-slate-200">
+              <Upload className="mb-2 h-8 w-8 text-accent" />
+              <p className="text-sm font-medium text-text-primary">
                 Drop a construction photo here, click Upload, or paste from clipboard
               </p>
-              <p className="mt-1 text-xs font-mono text-slate-400">
+              <p className="mt-1 text-label font-mono text-text-muted">
                 Allowed: {config.vision.allowed_types.join(", ")} (max{" "}
                 {config.vision.max_upload_mb} MB)
               </p>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+          <Panel className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-4">
-              <label className="flex items-center gap-2 text-xs text-slate-200">
+              <label className="flex items-center gap-2 text-label text-text-secondary">
                 <span>Confidence:</span>
-                <input
-                  type="range"
-                  min={config.vision.conf_range.min}
-                  max={config.vision.conf_range.max}
-                  step={config.vision.conf_range.step}
-                  value={conf}
-                  onChange={(e) => setConf(Number(e.target.value))}
-                  className="w-28 accent-cyan-400"
-                />
-                <span className="font-mono text-cyan-300">{conf.toFixed(2)}</span>
+                <div className="w-28">
+                  <Slider
+                    min={config.vision.conf_range.min}
+                    max={config.vision.conf_range.max}
+                    step={config.vision.conf_range.step}
+                    value={conf}
+                    onChange={(e) => setConf(Number(e.target.value))}
+                  />
+                </div>
+                <span className="font-mono text-accent">{conf.toFixed(2)}</span>
               </label>
 
-              <label className="flex items-center gap-1.5 text-xs text-slate-200 cursor-pointer">
+              <label className="touch-target flex items-center gap-1.5 text-label text-text-secondary cursor-pointer">
                 <input
                   type="checkbox"
                   checked={logIncidents}
                   onChange={(e) => setLogIncidents(e.target.checked)}
-                  className="accent-cyan-400"
+                  className="accent-cyan-400 h-4 w-4"
                 />
                 <span>Log violations to incident log</span>
               </label>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="primary"
+                size="md"
                 disabled={!selectedFile || scanning}
                 onClick={() => void handleRunScan()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/60 bg-emerald-600/80 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
               >
                 {scanning ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -486,42 +474,39 @@ export function ScannerView() {
                     ? `Scanning (${(elapsedMs / 1000).toFixed(1)}s)...`
                     : "Run scan"}
                 </span>
-              </button>
+              </Button>
 
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="md"
                 disabled={!imageEl}
                 onClick={handleExport}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:border-cyan-500/60 disabled:opacity-40"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Export annotated image</span>
-              </button>
+              </Button>
 
-              <button
-                type="button"
-                onClick={handleClearAll}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-300 hover:border-rose-500/60"
-              >
+              <Button variant="secondary" size="md" onClick={handleClearAll}>
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Clear all</span>
-              </button>
+              </Button>
             </div>
-          </div>
+          </Panel>
 
           {zoneState.zones.length > 0 && (
-            <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-200">
-                Drawn danger zones ({zoneState.zones.length} / {config.vision.max_zones})
-              </div>
+            <Panel>
+              <PanelHeader
+                title={`Drawn danger zones (${zoneState.zones.length} / ${config.vision.max_zones})`}
+              />
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {zoneState.zones.map((zone) => (
                   <div
                     key={zone.id}
-                    className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950/70 px-2 py-1"
+                    className="flex items-center gap-1.5 rounded-control border border-border-subtle bg-surface-2/80 px-2.5 py-1"
                   >
                     <input
                       type="text"
+                      aria-label={`Rename ${zone.name}`}
                       value={zone.name}
                       onChange={(e) =>
                         dispatchZone({
@@ -530,29 +515,29 @@ export function ScannerView() {
                           name: e.target.value,
                         })
                       }
-                      className="min-w-0 flex-1 bg-transparent text-xs text-slate-100 focus:outline-none"
+                      className="min-w-0 flex-1 bg-transparent text-body text-text-primary focus:outline-none"
                     />
-                    <span className="text-[10px] font-mono text-slate-500">
+                    <span className="text-label font-mono text-text-muted">
                       {zone.points.length}pts
                     </span>
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      iconOnly
                       aria-label={`Delete ${zone.name}`}
                       onClick={() =>
                         dispatchZone({ type: "delete_zone", id: zone.id })
                       }
-                      className="rounded p-1 text-slate-400 hover:text-rose-400"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                      <Trash2 className="h-3.5 w-3.5 text-level-critical-fg" />
+                    </Button>
                   </div>
                 ))}
               </div>
-            </div>
+            </Panel>
           )}
         </div>
 
-        <aside>
+        <aside className="min-w-0">
           <ResultsPanel
             result={scanResult}
             error={scanError}

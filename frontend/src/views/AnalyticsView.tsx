@@ -13,6 +13,7 @@ import {
 } from "../api/client";
 import { usePublicConfig } from "../api/stream";
 import type { AnalyticsSummary, Architecture, Benchmarks } from "../api/types";
+import { Panel, Skeleton } from "../ui";
 
 const POLL_TICK_MULTIPLIER = 8;
 
@@ -75,17 +76,18 @@ export function AnalyticsView() {
 
   if (loading) {
     return (
-      <div className="flex h-96 items-center justify-center text-sm font-mono text-cyan-300">
-        Loading Analytics &amp; Architecture...
+      <div className="space-y-4">
+        <Skeleton className="h-56" />
+        <Skeleton className="h-52" />
       </div>
     );
   }
 
   if (error || !config) {
     return (
-      <div className="flex h-96 items-center justify-center text-sm font-mono text-rose-300">
+      <Panel className="border-level-critical/40 bg-level-critical-bg text-body font-mono text-level-critical-fg">
         Failed to load configuration: {error ?? "Unknown error"}
-      </div>
+      </Panel>
     );
   }
 
@@ -101,7 +103,7 @@ export function AnalyticsView() {
             levels={config.risk.levels}
           />
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             <BarList
               title={`Incidents by Type (total ${summary.totals.incidents})`}
               counts={summary.by_type}

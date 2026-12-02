@@ -2,6 +2,7 @@ import { AlertOctagon, Check, Volume2, VolumeX, X } from "lucide-react";
 
 import type { Incident } from "../api/types";
 import { LEVEL_STYLES } from "../lib/levels";
+import { Badge, Button } from "../ui";
 
 interface AlertBannerProps {
   incident: Incident | null;
@@ -21,18 +22,16 @@ export function AlertBanner({
   if (!incident) {
     return (
       <div className="flex items-center justify-end">
-        <button
-          type="button"
-          onClick={onToggleMute}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/90 px-2.5 py-1 text-xs text-slate-300 hover:border-cyan-500/60 hover:text-white"
-        >
+        <Button variant="secondary" size="sm" onClick={onToggleMute}>
           {muted ? (
-            <VolumeX className="h-3.5 w-3.5 text-slate-400" />
+            <VolumeX className="h-3.5 w-3.5 text-text-muted" />
           ) : (
-            <Volume2 className="h-3.5 w-3.5 text-cyan-400" />
+            <Volume2 className="h-3.5 w-3.5 text-accent" />
           )}
-          <span>Buzzer and vibration (simulated wearable alert): {muted ? "Muted" : "On"}</span>
-        </button>
+          <span className="text-left">
+            Buzzer and vibration (simulated wearable alert): {muted ? "Muted" : "On"}
+          </span>
+        </Button>
       </div>
     );
   }
@@ -43,46 +42,48 @@ export function AlertBanner({
   return (
     <div
       role="alert"
-      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 shadow-lg ${style.bgClass} ${style.borderClass} ${style.textClass} ${
+      className={`flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-panel border px-3 py-2 shadow-panel ${style.bgClass} ${style.borderClass} ${style.textClass} ${
         isCritical ? "animate-critical-pulse" : ""
       }`}
     >
-      <div className="flex items-center gap-2 min-w-0">
-        <AlertOctagon className="h-4 w-4 shrink-0" />
-        <span className="rounded border border-current/40 px-1.5 py-0.5 text-[10px] font-mono font-bold">
+      <div className="flex items-start sm:items-center gap-2 min-w-0">
+        <AlertOctagon className="h-4 w-4 shrink-0 mt-0.5 sm:mt-0" />
+        <Badge variant="level" level={incident.severity} className="shrink-0">
           {incident.severity}
+        </Badge>
+        <span className="text-body font-medium break-words">
+          {incident.message}
         </span>
-        <span className="truncate text-xs font-medium">{incident.message}</span>
       </div>
 
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
+      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={onToggleMute}
           title="Buzzer and vibration (simulated wearable alert)"
-          className="inline-flex items-center gap-1 rounded border border-current/30 bg-slate-950/50 px-2 py-1 text-[11px] hover:bg-slate-950/80"
         >
           {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
           <span>{muted ? "Muted" : "Buzzer On"}</span>
-        </button>
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          size="sm"
           onClick={() => onAcknowledge(incident.id)}
-          className="inline-flex items-center gap-1 rounded border border-emerald-400/60 bg-emerald-950/80 px-2.5 py-1 text-[11px] font-semibold text-emerald-100 hover:bg-emerald-900"
         >
           <Check className="h-3.5 w-3.5" />
           <span>Acknowledge</span>
-        </button>
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          iconOnly
           aria-label="Dismiss alert"
           onClick={() => onDismiss(incident.id)}
-          className="rounded border border-current/30 p-1 hover:bg-slate-950/60"
         >
           <X className="h-3.5 w-3.5" />
-        </button>
+        </Button>
       </div>
     </div>
   );

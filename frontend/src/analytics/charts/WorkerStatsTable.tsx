@@ -1,4 +1,5 @@
 import type { WorkerStat } from "../../api/types";
+import { Panel, PanelHeader } from "../../ui";
 
 interface WorkerStatsTableProps {
   stats: WorkerStat[];
@@ -11,10 +12,12 @@ interface WorkerStatsTableProps {
 
 export function WorkerStatsTable({ stats, levels }: WorkerStatsTableProps) {
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
-      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-200">
-        Per-Worker Peak &amp; Mean Risk
-      </h3>
+    <Panel className="p-4">
+      <PanelHeader title="Per-Worker Peak & Mean Risk" />
+      <p className="sr-only">
+        Per-worker peak risk scores:{" "}
+        {stats.map((w) => `${w.name} peak ${w.peak_score}`).join(", ")}.
+      </p>
       <div className="space-y-2.5">
         {stats.map((w) => {
           const barColor =
@@ -26,15 +29,15 @@ export function WorkerStatsTable({ stats, levels }: WorkerStatsTableProps) {
                   ? "#f59e0b"
                   : "#22c55e";
           return (
-            <div key={w.worker_id} className="space-y-1 text-xs font-mono">
-              <div className="flex items-center justify-between text-slate-200">
+            <div key={w.worker_id} className="space-y-1 text-label font-mono">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-text-primary">
                 <span>{w.name}</span>
-                <span className="text-slate-400">
+                <span className="text-text-muted">
                   Peak {w.peak_score} · Mean {w.mean_score.toFixed(1)} · Incidents{" "}
                   {w.incidents}
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded bg-slate-800">
+              <div className="h-2 w-full overflow-hidden rounded bg-surface-0">
                 <div
                   style={{
                     width: `${Math.max(2, Math.min(100, w.peak_score))}%`,
@@ -47,6 +50,6 @@ export function WorkerStatsTable({ stats, levels }: WorkerStatsTableProps) {
           );
         })}
       </div>
-    </section>
+    </Panel>
   );
 }

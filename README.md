@@ -127,6 +127,39 @@ Follow the 5-minute live walkthrough in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.m
 
 - **`gas_leak` scenario score vs. PRD §10 / Increment 2 Step 5**: With the fixed `config.yaml` risk weights (`gas: 25`, `zone_breach: 25`, `high_min: 60`), applying `gas_leak` (`environment: {gas_ppm: 85}`, `zone_pit` `breach_severity: 1.0`, `heat_c: 34.1`) yields `score = 51` (`MODERATE`), rather than `HIGH` or `CRITICAL` (`>= 60`). `config.yaml` was not modified; `tests/test_simulator.py` verifies the exact calculated result (`51`, `MODERATE`).
 
+## Vision diagnostics
+
+Diagnostic comparison on `data/samples/sample_vision_test.jpg` (3 workers: 2 with hardhats + 1 without; 2 with hi-vis vests + 1 without) using `python -m scripts.vision_debug --image data/samples/sample_vision_test.jpg --conf 0.05 --imgsz 640,960,1280`:
+
+| Model | `imgsz` | Person / Worker (max conf) | Helmet / Hardhat | No-Helmet | Vest | No-Vest |
+|---|---|---|---|---|---|---|
+| `baskarmother/yolov8-ppe-construction` (current) | 640 | **0** (`--`) | 2 (`0.72`, `0.65`) | 1 (`0.30`) | **0** (`--`) | **0** (`--`) |
+| `baskarmother/yolov8-ppe-construction` (current) | 960 / 1280 | **0** (`--`) | 2 (`0.93` / `0.94`) | 1 (`0.66` / `0.86`) | **0** (`--`) | **0** (`--`) |
+| `ayushgupta7777/safetyvision-yolov8` | 640 / 1280 | **0** / 1 (`0.05`) | 2 (`0.49` / `0.60`) | 1 (`0.49` / `0.21`) | 2 (`0.53` / `0.60`) | 1 (`0.48` / `0.30`) |
+| `mancalazure/construction-ppe-safety` | 640 | 8 (top 3: `0.83, 0.82, 0.80`) | 2 (`0.88, 0.87`) | 1 (`0.68`) | 2 (`0.96, 0.95`) | 1 (`0.88`) |
+| `Hansung-Cho/yolov8-ppe-detection` (MIT) | 640 / 960 | 5 / 7 (top 3: `0.90, 0.81, 0.79`) | 2 (`0.89, 0.82`) | 1 (`0.24` / `0.83`) | 2 (`0.89, 0.87`) | 1 (`0.82` / `0.92`) |
+| `melihuzunoglu/ppe-detection` (`human`) | 640 | **3** (`0.97, 0.97, 0.95`) | 2 (`0.90, 0.83`) | 1 (`0.71`) | 2 (`0.96, 0.94`) | *(no class)* |
+| `leeyunjai/yolo11-ppe` (`ppe-11s.pt`) | 640 | **3** (`0.89, 0.86, 0.86`) | 2 (`0.79, 0.76`) | 1 (`0.52`) | 2 (`0.86, 0.85`) | 1 (`0.72`) |
+| `Ultralytics/YOLOv8` `yolov8s.pt` (COCO ref) | 640 | **3** (`0.92, 0.91, 0.91`) | *(COCO)* | *(COCO)* | *(COCO)* | *(COCO)* |
+| `Ultralytics/YOLOv8` `yolov8m.pt` (COCO ref) | 640 | **3** (`0.94, 0.94, 0.92`) | *(COCO)* | *(COCO)* | *(COCO)* | *(COCO)* |
+
+**Root cause conclusion**:
+1. **The current model (`baskarmother/yolov8-ppe-construction`) fails to detect `person` and `safety vest` on this image** even at `conf=0.05` and `imgsz=1280` (0 person boxes, 0 vest boxes), whereas COCO `yolov8s.pt`/`yolov8m.pt` detect all 3 persons at `0.91–0.95`. Because `persons` is 0, `association.py` has no person boxes to attach the detected hardhats to, so `persons` and `violations` return empty.
+2. **Threshold & image-size effects**: For `no-hardhat`, raising `imgsz` from `640` to `960` boosted confidence significantly in `baskarmother` (`0.30` -> `0.66`) and `Hansung-Cho` (`0.24` -> `0.83`).
+3. **Best PPE alternatives measured**: `leeyunjai/yolo11-ppe` (`ppe-11s.pt`, 3/3 persons + all PPE + all violations cleanly at `conf>=0.52` at `imgsz=640`), `melihuzunoglu/ppe-detection` (3/3 `human` at `0.95–0.97`, requires `human` alias), and `Hansung-Cho/yolov8-ppe-detection` (MIT-licensed, strong at `imgsz=960` or paired with COCO `person`).
+
+Rerun diagnostics:
+```bash
+.venv\Scripts\python -m scripts.vision_debug --image data/samples/sample_vision_test.jpg --models config --conf 0.05 --imgsz 640,960,1280
+.venv\Scripts\python -m scripts.vision_eval
+```
+
+## UI design system
+
+- **Tokens** (`frontend/src/index.css`, `frontend/tailwind.config.js`): CSS variables for dark control-room surfaces (`--surface-0`, `--surface-1`, `--surface-2`), borders (`--border-subtle`, `--border-strong`), text (`--text-primary`, `--text-secondary`, `--text-muted`), cyan accent (`--accent`, `--accent-strong`), and WCAG AA level colours (`LOW`, `MODERATE`, `HIGH`, `CRITICAL`). Respects `prefers-reduced-motion`, enforces `:focus-visible` rings, and uses `min-height: 40px` touch targets on coarse pointers.
+- **Primitives** (`frontend/src/ui/`): `Panel`, `PanelHeader`, `CollapsiblePanel`, `Button`, `Badge`, `Stat`, `Field`, `Slider`, `Toggle`, `EmptyState`, `Skeleton`.
+- **Breakpoints** (`frontend/src/lib/breakpoints.ts`): `desktop` (`>= 1280px`), `laptop` (`1024–1279px`), `tablet` (`640–1023px`), `mobile` (`< 640px`).
+
 ## Progress log
 
 - **Increment 1 (2026-11-29) — Done**: Scaffold, `config.yaml`, `backend/common` (`config.py`, `paths.py`, `constants.py`), `backend/api/errors.py`, `backend/main.py` (`/api/v1/health`), `requirements-core.txt`, `requirements.txt`, `pytest.ini`, `Makefile`, `tests/test_config.py`, `tests/test_health.py`, `frontend/` shell (`App.tsx`, `tabs.ts`, `api/client.ts`, `api/types.ts`, `tabs.test.ts`, `api/client.test.ts`), `.gitignore`, `README.md`.
@@ -137,3 +170,5 @@ Follow the 5-minute live walkthrough in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.m
 - **Increment 6 (2026-11-29) — Done**: AI vision backend (`requirements-vision.txt`, `requirements.txt`, `backend/vision/models.py`, `model_store.py`, `detector.py`, `association.py`, `scoring.py`, `service.py`, `warmup.py`, `backend/api/vision.py`, `backend/runtime.py`, `backend/main.py`, `scripts/smoke_vision.py`, `Makefile` `warmup-vision`, tests `tests/test_vision_unit.py`, `tests/test_vision_api.py`). Selected `baskarmother/yolov8-ppe-construction` (`best.pt`, MIT-licensed, `ultralytics` AGPL-3.0) first in `config.vision.model_candidates` because it loads cleanly in YOLOv8 and includes `person`, `hardhat`, `no-hardhat`, `safety vest`, and `no-safety vest` (`ppe_capable: true`); no mAP/precision/recall figures are stated in its model card so `reported_metrics` remains `null`. Warm up via `make warmup-vision` or `POST /api/v1/vision/warmup`.
 - **Increment 7 (2026-11-29) — Done**: AI Vision Scanner UI (`frontend/src/api/types.ts`, `client.ts`, `frontend/src/scanner/geometry.ts`, `geometry.test.ts`, `zoneReducer.ts`, `zoneReducer.test.ts`, `overlays.ts`, `overlays.test.ts`, `ZoneCanvas.tsx`, `ResultsPanel.tsx`, `frontend/src/views/ScannerView.tsx`, `frontend/src/App.tsx`). Added Scanner usage section.
 - **Increment 8 (2026-11-29) — Done (Project Complete)**: Analytics & Architecture (`backend/core/analytics.py`, `backend/api/analytics.py`, `backend/core/simulator.py`, `backend/db/incidents.py`, `backend/main.py`, `tests/test_api_analytics.py`), frontend (`frontend/src/api/types.ts`, `client.ts`, `frontend/src/analytics/ArchitectureDiagram.tsx`, `BenchmarkPanel.tsx`, `charts/RiskTimeline.tsx`, `charts/BarList.tsx`, `charts/SegmentBar.tsx`, `charts/WorkerStatsTable.tsx`, `frontend/src/views/AnalyticsView.tsx`, `frontend/src/App.tsx`), `scripts/smoke_e2e.py`, `Makefile` (`smoke-e2e`), `docs/DEMO_SCRIPT.md`, `docs/screenshots/` (`twin.png`, `scanner.png`, `analytics.png`), and final `README.md` documentation.
+- **Increment 9 (2026-12-02) — Done**: Responsive frontend & UI design system (`frontend/tailwind.config.js`, `frontend/src/index.css`, `frontend/src/ui/*`, `frontend/src/lib/breakpoints.ts`, `breakpoints.test.ts`, `frontend/src/lib/sceneLayout.ts`, `sceneLayout.test.ts`, `frontend/src/App.tsx`, `frontend/src/views/TwinView.tsx`, `ScannerView.tsx`, `AnalyticsView.tsx`, `frontend/src/twin/SiteScene.tsx`, `DangerZone.tsx`, `WorkerAvatar.tsx`, `frontend/src/panels/*`, `frontend/src/scanner/ZoneCanvas.tsx`, `ResultsPanel.tsx`, `frontend/src/analytics/ArchitectureDiagram.tsx`, `BenchmarkPanel.tsx`, `charts/*`). Added **UI design system** section. Responsive visual QA screenshots in `docs/screenshots/responsive/` are pending manual browser check (`1920x1080`, `1440x900`, `1280x720`, `1024x768`, `768x1024`, `390x844`).
+- **Increment 10 (2026-12-02) — Done**: Vision failure diagnostics & model comparison (`data/samples/.gitkeep`, `data/samples/README.md`, `data/samples/labels.yaml`, `config.yaml` `vision.eval`, `.gitignore`, `backend/vision/eval_utils.py`, `scripts/vision_debug.py`, `scripts/vision_eval.py`, `tests/test_vision_eval.py`, `README.md` **Vision diagnostics**). Production vision pipeline unchanged.

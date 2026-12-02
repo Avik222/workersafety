@@ -68,6 +68,9 @@ vision:
   scene_aggregation: {max_weight: 0.6, mean_weight: 0.4}
   reported_metrics: null
   reported_metrics_source_url: null
+  eval:
+    imgsz_options: [640, 960, 1280]
+    conf_options: [0.15, 0.25, 0.35]
 benchmarks:
   literature:
     - {ref: "[3]", name: "YOLOX-m PPE detector (CHVG, 1,699 images, 8 classes)", metric: mAP, value: 89.84, unit: "%", note: "about 3.6 points above YOLOv5x"}

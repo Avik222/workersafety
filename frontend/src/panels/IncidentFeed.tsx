@@ -16,12 +16,14 @@ import {
 
 import type { Incident, IncidentType, RiskLevel } from "../api/types";
 import { formatRelativeTime } from "../lib/incidents";
-import { LEVEL_STYLES } from "../lib/levels";
+import { Badge, Button, CollapsiblePanel, EmptyState, Toggle } from "../ui";
 
 interface IncidentFeedProps {
   incidents: Incident[];
   onAcknowledge: (id: number) => Promise<void>;
   onClearAll: () => Promise<void>;
+  collapsible?: boolean;
+  defaultOpen?: boolean;
 }
 
 const SEVERITY_FILTERS: Array<RiskLevel | "ALL"> = [
@@ -58,6 +60,8 @@ export function IncidentFeed({
   incidents,
   onAcknowledge,
   onClearAll,
+  collapsible = false,
+  defaultOpen = true,
 }: IncidentFeedProps) {
   const [severityFilter, setSeverityFilter] = useState<RiskLevel | "ALL">("ALL");
   const [confirmClear, setConfirmClear] = useState(false);
@@ -83,121 +87,113 @@ export function IncidentFeed({
   };
 
   return (
-    <section className="flex h-80 flex-col rounded-xl border border-slate-800 bg-slate-900/80 p-3">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <Bell className="h-3.5 w-3.5 text-rose-400" />
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
-            Incident feed ({filtered.length})
-          </h2>
-        </div>
-
-        {confirmClear ? (
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
+    <CollapsiblePanel
+      title={`Incident feed (${filtered.length})`}
+      icon={<Bell className="h-3.5 w-3.5 text-level-critical" />}
+      collapsible={collapsible}
+      defaultOpen={defaultOpen}
+      className="flex flex-col"
+      actions={
+        confirmClear ? (
+          <>
+            <Button
+              variant="danger"
+              size="sm"
               onClick={() => void handleConfirmClear()}
-              className="rounded border border-rose-500 bg-rose-600 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-rose-500"
             >
               Confirm clear
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={() => setConfirmClear(false)}
-              className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300"
             >
               Cancel
-            </button>
-          </div>
+            </Button>
+          </>
         ) : (
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => setConfirmClear(true)}
             disabled={incidents.length === 0}
-            className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-slate-200 hover:border-rose-500/60 disabled:opacity-40"
           >
             <Trash2 className="h-3 w-3" />
             <span>Clear all</span>
-          </button>
-        )}
-      </div>
-
+          </Button>
+        )
+      }
+    >
       <div className="mb-2 flex flex-wrap gap-1">
         {SEVERITY_FILTERS.map((sev) => (
-          <button
+          <Toggle
             key={sev}
-            type="button"
-            onClick={() => setSeverityFilter(sev)}
-            className={`rounded-full border px-2 py-0.5 text-[10px] font-mono transition ${
-              severityFilter === sev
-                ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
-                : "border-slate-700 bg-slate-800/70 text-slate-400 hover:text-slate-200"
-            }`}
+            pressed={severityFilter === sev}
+            onToggle={() => setSeverityFilter(sev)}
+            className="rounded-full px-2.5 py-0.5 font-mono text-label"
           >
             {sev}
-          </button>
+          </Toggle>
         ))}
       </div>
 
-      <div className="flex-1 space-y-1.5 overflow-y-auto pr-1">
+      <div className="h-60 xl:h-72 space-y-1.5 overflow-y-auto pr-1">
         {filtered.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-xs text-slate-500">
-            <AlertOctagon className="mr-1.5 h-3.5 w-3.5" />
-            No incidents logged.
-          </div>
+          <EmptyState
+            icon={<AlertOctagon className="h-4 w-4" />}
+            title="No incidents logged"
+            className="h-full"
+          />
         ) : (
-          filtered.map((inc) => {
-            const style = LEVEL_STYLES[inc.severity];
-            return (
-              <div
-                key={inc.id}
-                className={`rounded-lg border p-2 text-xs ${
-                  inc.acknowledged
-                    ? "border-slate-800 bg-slate-950/60 opacity-70"
-                    : "border-slate-700 bg-slate-950/90"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <IncidentTypeIcon type={inc.type} />
-                    <span
-                      className={`rounded border px-1.5 py-0.2 text-[10px] font-mono font-semibold ${style.bgClass} ${style.borderClass} ${style.textClass}`}
-                    >
-                      {inc.severity}
-                    </span>
-                    <span className="text-[10px] font-mono text-slate-400">
-                      {formatRelativeTime(inc.ts)}
-                    </span>
-                    {inc.alert_latency_ms !== null && (
-                      <span className="rounded bg-slate-800 px-1 py-0.2 text-[10px] font-mono text-cyan-300">
-                        {inc.alert_latency_ms.toFixed(1)}ms
-                      </span>
-                    )}
-                  </div>
-
-                  {inc.acknowledged ? (
-                    <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-emerald-400">
-                      <Check className="h-3 w-3" />
-                      Ack
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={ackingId === inc.id}
-                      onClick={() => void handleAck(inc.id)}
-                      className="shrink-0 rounded border border-cyan-500/50 bg-cyan-950/60 px-1.5 py-0.5 text-[10px] font-medium text-cyan-200 hover:bg-cyan-900/60 disabled:opacity-50"
-                    >
-                      Acknowledge
-                    </button>
+          filtered.map((inc) => (
+            <div
+              key={inc.id}
+              className={`rounded-control border p-2 text-body ${
+                inc.acknowledged
+                  ? "border-border-subtle bg-surface-0/60 opacity-70"
+                  : "border-border-strong bg-surface-0/95"
+              }`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <IncidentTypeIcon type={inc.type} />
+                  <Badge variant="level" level={inc.severity}>
+                    {inc.severity}
+                  </Badge>
+                  <span className="text-label font-mono text-text-muted">
+                    {formatRelativeTime(inc.ts)}
+                  </span>
+                  {inc.alert_latency_ms !== null && (
+                    <Badge variant="accent">
+                      {inc.alert_latency_ms.toFixed(1)}ms
+                    </Badge>
                   )}
                 </div>
 
-                <p className="mt-1 text-slate-200 leading-snug">{inc.message}</p>
+                {inc.acknowledged ? (
+                  <span className="inline-flex items-center gap-0.5 text-label font-mono text-level-low-fg">
+                    <Check className="h-3 w-3" />
+                    Ack
+                  </span>
+                ) : (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={ackingId === inc.id}
+                    onClick={() => void handleAck(inc.id)}
+                  >
+                    Acknowledge
+                  </Button>
+                )}
               </div>
-            );
-          })
+
+              <p className="mt-1 text-body text-text-primary leading-snug">
+                {inc.message}
+              </p>
+            </div>
+          ))
         )}
       </div>
-    </section>
+    </CollapsiblePanel>
   );
 }

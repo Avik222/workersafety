@@ -185,7 +185,7 @@ export function ZoneCanvas({
   return (
     <div
       ref={containerRef}
-      className="relative h-[440px] w-full overflow-hidden rounded-lg border border-slate-800 bg-slate-950 select-none"
+      className="relative h-[46dvh] sm:h-[52dvh] lg:h-[calc(100dvh-310px)] min-h-[280px] max-h-[620px] w-full overflow-hidden rounded-panel border border-border-subtle bg-surface-0 select-none"
     >
       <img
         src={imageUrl}

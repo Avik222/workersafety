@@ -4,6 +4,7 @@ import { Activity, BarChart3, Box, Camera, ShieldAlert } from "lucide-react";
 import { getHealth } from "./api/client";
 import type { Health } from "./api/types";
 import { TABS, parseTabFromHash, tabToHash, type TabId } from "./tabs";
+import { Badge } from "./ui";
 import { AnalyticsView } from "./views/AnalyticsView";
 import { ScannerView } from "./views/ScannerView";
 import { TwinView } from "./views/TwinView";
@@ -11,9 +12,9 @@ import { TwinView } from "./views/TwinView";
 const HEALTH_POLL_INTERVAL_MS = 5000;
 
 function TabIcon({ tabId }: { tabId: TabId }) {
-  if (tabId === "twin") return <Box className="h-4 w-4" />;
-  if (tabId === "scanner") return <Camera className="h-4 w-4" />;
-  return <BarChart3 className="h-4 w-4" />;
+  if (tabId === "twin") return <Box className="h-4 w-4 shrink-0" />;
+  if (tabId === "scanner") return <Camera className="h-4 w-4 shrink-0" />;
+  return <BarChart3 className="h-4 w-4 shrink-0" />;
 }
 
 export function App() {
@@ -68,30 +69,57 @@ export function App() {
     }
   };
 
+  const statusText = online
+    ? `Backend Connected (v${health?.version ?? "1.0.0"})`
+    : "Backend Offline";
+
   return (
-    <div className="min-h-screen bg-[#060b16] text-slate-100 flex flex-col">
-      <header className="border-b border-cyan-500/30 bg-slate-950/90 backdrop-blur px-6 py-3">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded border border-cyan-400/50 bg-cyan-500/10 flex items-center justify-center text-cyan-300">
-              <ShieldAlert className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-wider uppercase text-cyan-100">
-                  Worker Safety &amp; Risk Monitoring System
-                </h1>
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded border border-amber-400/40 bg-amber-500/10 text-amber-300">
-                  Simulated
-                </span>
+    <div className="min-h-[100dvh] bg-surface-0 text-text-primary flex flex-col overflow-x-hidden">
+      <header className="shrink-0 border-b border-border-subtle bg-surface-1/95 backdrop-blur px-3 py-2.5 sm:px-5">
+        <div className="max-w-[1920px] mx-auto flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="h-9 w-9 shrink-0 rounded-control border border-accent/50 bg-accent-strong/20 flex items-center justify-center text-accent">
+                <ShieldAlert className="h-5 w-5" />
               </div>
-              <p className="text-xs text-slate-400 font-mono">
-                Software-only Digital Twin, YOLOv8 PPE Vision &amp; Risk HUD
-              </p>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h1 className="truncate text-sm sm:text-base font-bold tracking-wide uppercase text-text-primary">
+                    Worker Safety &amp; Risk Monitoring System
+                  </h1>
+                  <Badge variant="status" tone="warn" className="shrink-0">
+                    Simulated
+                  </Badge>
+                </div>
+                <p className="hidden md:block truncate text-xs text-text-muted font-mono">
+                  Software-only Digital Twin, YOLOv8 PPE Vision &amp; Risk HUD
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:hidden shrink-0">
+              <Badge
+                data-testid="backend-status-chip-mobile"
+                variant="status"
+                tone={online ? "ok" : "error"}
+                title={statusText}
+                className="px-2 py-1"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    online ? "bg-level-low" : "bg-level-critical"
+                  }`}
+                />
+                <span className="hidden sm:inline">{statusText}</span>
+              </Badge>
             </div>
           </div>
 
-          <nav className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800">
+          <nav
+            aria-label="Primary views"
+            className="flex items-center gap-1 overflow-x-auto no-scrollbar bg-surface-2/90 p-1 rounded-control border border-border-subtle"
+          >
             {TABS.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -99,38 +127,35 @@ export function App() {
                   key={tab.id}
                   type="button"
                   onClick={() => selectTab(tab.id)}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold tracking-wide transition-colors ${
+                  className={`touch-target shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-control text-xs font-semibold tracking-wide transition-colors ${
                     isActive
-                      ? "bg-cyan-500/20 text-cyan-200 border border-cyan-400/50"
-                      : "text-slate-400 hover:text-slate-200 border border-transparent"
+                      ? "bg-accent-strong/30 text-text-primary border border-accent/60"
+                      : "text-text-muted hover:text-text-primary border border-transparent"
                   }`}
                 >
                   <TabIcon tabId={tab.id} />
-                  <span>{tab.label}</span>
+                  <span className="whitespace-nowrap">{tab.label}</span>
                 </button>
               );
             })}
           </nav>
 
-          <div
-            data-testid="backend-status-chip"
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-mono ${
-              online
-                ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
-                : "border-rose-500/50 bg-rose-500/10 text-rose-300"
-            }`}
-          >
-            <Activity className="h-3.5 w-3.5" />
-            <span>
-              {online
-                ? `Backend Connected (v${health?.version ?? "1.0.0"})`
-                : "Backend Offline"}
-            </span>
+          <div className="hidden lg:block shrink-0">
+            <Badge
+              data-testid="backend-status-chip"
+              variant="status"
+              tone={online ? "ok" : "error"}
+              title={statusText}
+              className="px-3 py-1.5 rounded-full"
+            >
+              <Activity className="h-3.5 w-3.5" />
+              <span>{statusText}</span>
+            </Badge>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4">
+      <main className="flex-1 min-h-0 max-w-[1920px] w-full mx-auto px-3 py-3 sm:px-5 sm:py-4">
         {activeTab === "twin" ? (
           <TwinView />
         ) : activeTab === "scanner" ? (
