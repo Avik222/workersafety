@@ -18,4 +18,3 @@ models/vision_eval.json
 models/models--*
 .env
 *.log
-ANTIGRAVITY_INCREMENTS.md 
