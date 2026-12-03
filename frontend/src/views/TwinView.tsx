@@ -253,7 +253,7 @@ export function TwinView() {
         </Badge>
       </div>
 
-      <div className="pointer-events-none hidden sm:block absolute bottom-3 left-3 z-10 max-w-[55%] rounded-control border border-border-subtle bg-surface-1/85 px-2.5 py-1 text-label font-mono text-text-secondary backdrop-blur-sm">
+      <div className="pointer-events-none hidden sm:block absolute bottom-3 left-3 z-10 max-w-[55%] rounded-control border border-border-subtle bg-slate-900/90 px-2.5 py-1 text-label font-mono text-text-secondary backdrop-blur-sm">
         Click a worker, then click ground to walk. Drag a worker to move.
       </div>
     </div>

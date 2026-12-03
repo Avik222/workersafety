@@ -50,7 +50,7 @@ export function Hud({ config, siteState, peakHistory, canvasWidth }: HudProps) {
   }
 
   return (
-    <div className="pointer-events-auto w-64 max-w-[40%] min-w-[200px] rounded-panel border border-accent/40 bg-surface-1/90 p-2.5 shadow-panel backdrop-blur-md">
+    <div className="pointer-events-auto w-64 max-w-[40%] min-w-[200px] rounded-panel border border-accent/40 bg-slate-900/95 p-2.5 shadow-panel backdrop-blur-md">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="text-label font-mono uppercase tracking-wider text-accent">
@@ -101,11 +101,11 @@ export function Hud({ config, siteState, peakHistory, canvasWidth }: HudProps) {
       </div>
 
       <div className="mt-2 grid grid-cols-2 gap-1.5 text-label font-mono">
-        <div className="rounded border border-border-subtle bg-surface-2/80 px-2 py-1">
+        <div className="rounded border border-border-subtle bg-slate-800/90 px-2 py-1">
           <div className="text-text-muted">Shift</div>
           <div className="font-semibold text-accent">{shift_score.toFixed(1)}</div>
         </div>
-        <div className="rounded border border-border-subtle bg-surface-2/80 px-2 py-1">
+        <div className="rounded border border-border-subtle bg-slate-800/90 px-2 py-1">
           <div className="text-text-muted">At risk</div>
           <div className="font-semibold text-level-moderate-fg">{workers_at_risk}</div>
         </div>
@@ -116,7 +116,7 @@ export function Hud({ config, siteState, peakHistory, canvasWidth }: HudProps) {
           <span>Recent peak</span>
           <span>{visibleHistory.length}t</span>
         </div>
-        <div className="flex h-6 items-end gap-0.5 rounded border border-border-subtle bg-surface-0/70 px-1 py-0.5">
+        <div className="flex h-6 items-end gap-0.5 rounded border border-border-subtle bg-slate-950/90 px-1 py-0.5">
           {visibleHistory.length === 0 ? (
             <div className="w-full text-center text-label font-mono text-text-muted">
               --

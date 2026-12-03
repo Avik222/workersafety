@@ -571,7 +571,7 @@ export function SiteScene({
       )}
 
       <div className="absolute bottom-3 right-3 z-10 flex flex-wrap items-center gap-1.5">
-        <div className="inline-flex items-center gap-1 rounded-control border border-border-subtle bg-surface-1/90 px-1.5 py-1 text-label backdrop-blur-sm">
+        <div className="inline-flex items-center gap-1 rounded-control border border-border-subtle bg-slate-900/90 px-1.5 py-1 text-label backdrop-blur-sm">
           <Tag className="h-3.5 w-3.5 text-accent" />
           <label htmlFor="twin-label-density" className="sr-only">
             Label density
@@ -602,7 +602,7 @@ export function SiteScene({
         <button
           type="button"
           onClick={() => setFitSignal((n) => n + 1)}
-          className="touch-target inline-flex items-center gap-1 rounded-control border border-border-subtle bg-surface-1/90 px-2.5 py-1 text-xs font-medium text-text-primary backdrop-blur-sm hover:border-accent"
+          className="touch-target inline-flex items-center gap-1 rounded-control border border-border-subtle bg-slate-900/90 px-2.5 py-1 text-xs font-medium text-text-primary backdrop-blur-sm hover:border-accent"
         >
           <Maximize2 className="h-3.5 w-3.5 text-accent" />
           <span>Fit view</span>
