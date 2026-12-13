@@ -281,6 +281,50 @@ export interface PublicConfig {
     allowed_types: string[];
     max_zones: number;
     max_points_per_zone: number;
+    video: {
+      max_upload_mb: number;
+      max_duration_s: number;
+      allowed_types: string[];
+      sample_fps: number;
+      sample_fps_range: { min: number; max: number; step: number };
+      max_sampled_frames: number;
+    };
+  };
+  mobile: {
+    enabled: boolean;
+    telemetry_interval_s: number;
+    stale_after_s: number;
+    max_events_per_min: number;
+    battery: { low_pct: number; critical_pct: number };
+    fall: {
+      free_fall_g: number;
+      impact_g: number;
+      free_fall_min_ms: number;
+      impact_window_ms: number;
+      stillness_ms: number;
+      stillness_max_g_dev: number;
+      confirm_countdown_s: number;
+    };
+    sos: { hold_ms: number; cancel_window_s: number };
+    alerts: {
+      vibration_patterns: Record<string, number[]>;
+      require_ack_levels: RiskLevel[];
+    };
+    hazard_types: { id: string; label: string }[];
+    ppe_check: {
+      use_vision_scan: boolean;
+      require_helmet: boolean;
+      require_vest: boolean;
+      max_age_s: number;
+    };
+    offline_queue: { max_items: number };
+    motion_simulator_enabled: boolean;
+    broadcast_templates: {
+      label: string;
+      message: string;
+      severity: RiskLevel;
+      requires_ack: boolean;
+    }[];
   };
 }
 
@@ -470,4 +514,118 @@ export interface Architecture {
     messages_per_sec: number;
     incidents_total: number;
   };
+}
+
+export type VideoJobState = "queued" | "running" | "done" | "failed" | "cancelled";
+
+export type VideoEventType = "no_helmet" | "no_vest" | "in_danger_zone";
+
+export interface PhoneInfo {
+  online: boolean;
+  battery_pct: number | null;
+  charging: boolean | null;
+  last_seen: string | null;
+  motion_state: "still" | "walking" | "unknown";
+  paired_at: string | null;
+  device_label: string | null;
+}
+
+export interface VideoJobAccepted {
+  job_id: string;
+}
+
+export interface VideoJobProgress {
+  processed_frames: number;
+  total_frames: number;
+}
+
+export interface VideoMetadata {
+  duration_s: number;
+  fps: number;
+  width: number;
+  height: number;
+  sample_fps: number;
+  sampled_frames: number;
+}
+
+export interface VideoFramePerson {
+  track_id: number;
+  bbox: [number, number, number, number];
+  helmet: PpeStatus;
+  vest: PpeStatus;
+  helmet_evidence: PpeEvidence;
+  vest_evidence: PpeEvidence;
+  zone_ids: string[];
+  risk: {
+    score: number;
+    level: RiskLevel;
+  };
+}
+
+export interface VideoPpeBox {
+  role: string;
+  bbox: [number, number, number, number];
+  confidence: number;
+}
+
+export interface VideoFrameResult {
+  t: number;
+  persons: VideoFramePerson[];
+  ppe_boxes: VideoPpeBox[];
+}
+
+export interface VideoTrackSummary {
+  id: number;
+  first_t: number;
+  last_t: number;
+  frames: number;
+  helmet: PpeStatus;
+  vest: PpeStatus;
+  helmet_evidence: PpeEvidence;
+  vest_evidence: PpeEvidence;
+  zone_dwell_s: Record<string, number>;
+  peak_score: number;
+  level: RiskLevel;
+}
+
+export interface VideoEvent {
+  type: VideoEventType;
+  track_id: number;
+  start_t: number;
+  end_t: number;
+  zone_id?: string | null;
+  confidence: number;
+  evidence?: PpeEvidence | null;
+}
+
+export interface VideoSummary {
+  unique_persons: number;
+  violation_episodes: number;
+  violations_by_type: Record<string, number>;
+  peak_scene_score: number;
+  total_zone_dwell_s: number;
+  mean_scene_score: number;
+}
+
+export interface VideoTimings {
+  total_s: number;
+  per_frame_ms_p50: number;
+}
+
+export interface VideoResult {
+  video: VideoMetadata;
+  frames: VideoFrameResult[];
+  tracks: VideoTrackSummary[];
+  events: VideoEvent[];
+  summary: VideoSummary;
+  model: ScanResult["model"];
+  timings: VideoTimings;
+}
+
+export interface VideoJob {
+  job_id: string;
+  state: VideoJobState;
+  progress: VideoJobProgress;
+  error: string | null;
+  result: VideoResult | null;
 }

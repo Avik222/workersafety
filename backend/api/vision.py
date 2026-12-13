@@ -1,10 +1,13 @@
 import asyncio
 import json
+import uuid
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 
 from backend.api.errors import AppError
+from backend.common.paths import data_dir
 from backend.runtime import SiteRuntime
 from backend.vision.models import ScanResult, ScanZoneInput, VisionStatus
 from backend.vision.service import (
@@ -12,6 +15,12 @@ from backend.vision.service import (
     VisionModelUnavailableError,
     VisionService,
 )
+from backend.vision.video.models import VideoJobAccepted, VideoJobStatus
+from backend.vision.video.reader import (
+    UnsupportedVideoError,
+    VideoDurationExceededError,
+)
+from backend.vision.video.service import VideoAnalysisService
 
 router = APIRouter(prefix="/vision", tags=["vision"])
 
@@ -19,6 +28,11 @@ router = APIRouter(prefix="/vision", tags=["vision"])
 def get_vision_service(request: Request) -> VisionService:
     runtime: SiteRuntime = request.app.state.runtime
     return runtime.vision_service
+
+
+def get_video_service(request: Request) -> VideoAnalysisService:
+    runtime: SiteRuntime = request.app.state.runtime
+    return runtime.video_service
 
 
 def _parse_zones(raw_zones: str, config: dict[str, Any]) -> list[ScanZoneInput]:
@@ -232,3 +246,150 @@ async def scan_image(
             status=503,
             details={},
         ) from exc
+
+
+def _parse_sample_fps(raw_fps: str | None, config: dict[str, Any]) -> float | None:
+    if raw_fps is None or raw_fps == "":
+        return None
+    try:
+        val = float(raw_fps)
+    except ValueError as exc:
+        raise AppError(
+            "validation_error",
+            "sample_fps must be a number",
+            status=422,
+            details={"field": "sample_fps"},
+        ) from exc
+    fps_range = config["video"]["sample_fps_range"]
+    min_f = float(fps_range["min"])
+    max_f = float(fps_range["max"])
+    if not (min_f <= val <= max_f):
+        raise AppError(
+            "validation_error",
+            f"sample_fps must be between {min_f} and {max_f}",
+            status=422,
+            details={"field": "sample_fps", "min": min_f, "max": max_f, "value": val},
+        )
+    return val
+
+
+@router.post("/video", response_model=VideoJobAccepted, status_code=202)
+async def submit_video_scan(
+    service: Annotated[VideoAnalysisService, Depends(get_video_service)],
+    video: Annotated[UploadFile, File(...)],
+    zones: Annotated[str, Form()] = "[]",
+    conf: Annotated[str | None, Form()] = None,
+    sample_fps: Annotated[str | None, Form()] = None,
+    log_incidents: Annotated[str, Form()] = "false",
+) -> VideoJobAccepted:
+    config = service.config
+    video_cfg = config["video"]
+    allowed_types = list(video_cfg["allowed_types"])
+    if video.content_type not in allowed_types:
+        raise AppError(
+            "unsupported_media",
+            f"Unsupported video content type: {video.content_type}",
+            status=415,
+            details={"allowed_types": allowed_types},
+        )
+
+    parsed_zones = _parse_zones(zones, config)
+    parsed_conf = _parse_conf(conf, config)
+    parsed_fps = _parse_sample_fps(sample_fps, config)
+    parsed_log = _parse_bool(log_incidents)
+
+    max_bytes = int(video_cfg["max_upload_mb"]) * 1024 * 1024
+    temp_root = data_dir() / str(video_cfg["temp_dir"])
+    temp_root.mkdir(parents=True, exist_ok=True)
+    suffix = Path(video.filename or "upload.mp4").suffix or ".mp4"
+    temp_path = temp_root / f"{uuid.uuid4().hex}{suffix}"
+
+    total_bytes = 0
+    chunk_size = 1024 * 1024
+    try:
+        with temp_path.open("wb") as handle:
+            while True:
+                chunk = await video.read(chunk_size)
+                if not chunk:
+                    break
+                total_bytes += len(chunk)
+                if total_bytes > max_bytes:
+                    raise AppError(
+                        "payload_too_large",
+                        f"Video exceeds max upload size of {video_cfg['max_upload_mb']} MB",
+                        status=413,
+                        details={"max_bytes": max_bytes, "size_bytes": total_bytes},
+                    )
+                handle.write(chunk)
+    except Exception:
+        temp_path.unlink(missing_ok=True)
+        raise
+
+    try:
+        job_id = await asyncio.to_thread(
+            service.submit_video,
+            temp_path,
+            parsed_zones,
+            parsed_conf,
+            parsed_fps,
+            parsed_log,
+        )
+    except UnsupportedVideoError as exc:
+        raise AppError(
+            "unsupported_media",
+            str(exc),
+            status=415,
+            details={},
+        ) from exc
+    except VideoDurationExceededError as exc:
+        raise AppError(
+            "validation_error",
+            str(exc),
+            status=422,
+            details={
+                "field": "video",
+                "duration_s": round(exc.duration_s, 3),
+                "max_duration_s": exc.max_duration_s,
+            },
+        ) from exc
+    except VisionModelUnavailableError as exc:
+        raise AppError(
+            "model_unavailable",
+            str(exc),
+            status=503,
+            details={},
+        ) from exc
+
+    return VideoJobAccepted(job_id=job_id)
+
+
+@router.get("/video/{job_id}", response_model=VideoJobStatus)
+async def get_video_job(
+    job_id: str,
+    service: Annotated[VideoAnalysisService, Depends(get_video_service)],
+) -> VideoJobStatus:
+    status = service.job_store.get_status(job_id)
+    if status is None:
+        raise AppError(
+            "not_found",
+            f"Video job {job_id} not found",
+            status=404,
+            details={"job_id": job_id},
+        )
+    return status
+
+
+@router.delete("/video/{job_id}")
+async def cancel_video_job(
+    job_id: str,
+    service: Annotated[VideoAnalysisService, Depends(get_video_service)],
+) -> dict[str, Any]:
+    cancelled = service.job_store.cancel(job_id)
+    if not cancelled:
+        raise AppError(
+            "not_found",
+            f"Video job {job_id} not found",
+            status=404,
+            details={"job_id": job_id},
+        )
+    return {"ok": True, "job_id": job_id}

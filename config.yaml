@@ -91,6 +91,50 @@ vision:
   eval:
     imgsz_options: [640, 960, 1280]
     conf_options: [0.15, 0.25, 0.35]
+video:
+  max_upload_mb: 50
+  max_duration_s: 30
+  allowed_types: ["video/mp4", "video/webm", "video/quicktime"]
+  sample_fps: 2.0
+  sample_fps_range: {min: 0.5, max: 5.0, step: 0.5}
+  max_sampled_frames: 60
+  tracker: {iou_threshold: 0.3, max_age_s: 1.5, min_hits: 2}
+  smoothing: {window_frames: 5, majority_ratio: 0.6}
+  episode: {min_duration_s: 1.0, merge_gap_s: 1.0}
+  job: {ttl_s: 900, max_concurrent: 2}
+  temp_dir: video_tmp
+mobile:
+  enabled: true
+  pin: "1234"
+  token_ttl_s: 28800
+  telemetry_interval_s: 5
+  stale_after_s: 15
+  max_events_per_min: 60
+  battery: {low_pct: 20, critical_pct: 10}
+  fall: {free_fall_g: 0.4, impact_g: 2.5, free_fall_min_ms: 80, impact_window_ms: 500, stillness_ms: 1500, stillness_max_g_dev: 0.15, confirm_countdown_s: 10}
+  sos: {hold_ms: 1500, cancel_window_s: 5}
+  alerts:
+    vibration_patterns:
+      MODERATE: [150]
+      HIGH: [200, 100, 200]
+      CRITICAL: [400, 100, 400, 100, 400]
+    require_ack_levels: [CRITICAL]
+  hazard_types:
+    - {id: slip_trip, label: "Slip / Trip Hazard"}
+    - {id: unsafe_scaffold, label: "Unsafe Scaffolding"}
+    - {id: gas_smell, label: "Gas Smell / Leak"}
+    - {id: exposed_wiring, label: "Exposed Wiring"}
+    - {id: falling_object, label: "Falling Object Risk"}
+    - {id: missing_barrier, label: "Missing Barrier"}
+    - {id: other, label: "Other"}
+  ppe_check: {use_vision_scan: true, require_helmet: true, require_vest: true, max_age_s: 3600}
+  offline_queue: {max_items: 100}
+  motion_simulator_enabled: true
+  broadcast_templates:
+    - {label: "Evacuate", message: "Evacuate site immediately to assembly point.", severity: CRITICAL, requires_ack: true}
+    - {label: "Gas alert", message: "Elevated gas detected. Clear excavation pit.", severity: HIGH, requires_ack: true}
+    - {label: "Crane operation", message: "Heavy crane lift in progress. Stay clear of swing radius.", severity: MODERATE, requires_ack: false}
+    - {label: "Break time", message: "Scheduled hydration and rest break.", severity: LOW, requires_ack: false}
 benchmarks:
   literature:
     - {ref: "[3]", name: "YOLOX-m PPE detector (CHVG, 1,699 images, 8 classes)", metric: mAP, value: 89.84, unit: "%", note: "about 3.6 points above YOLOv5x"}

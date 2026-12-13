@@ -1,0 +1,16 @@
+{
+  "name": "Worker Safety Phone",
+  "short_name": "SafetyPhone",
+  "start_url": "/worker.html",
+  "display": "standalone",
+  "background_color": "#060b16",
+  "theme_color": "#060b16",
+  "icons": [
+    {
+      "src": "/worker-icon.svg",
+      "sizes": "128x128",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

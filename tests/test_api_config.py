@@ -23,8 +23,11 @@ def test_public_config_shape_and_no_secrets(monkeypatch, tmp_path: Path) -> None
         "alerts",
         "scenarios",
         "vision",
+        "mobile",
     }
     assert set(body.keys()) == expected_keys
+    assert "pin" not in body["mobile"]
+    assert "token_ttl_s" not in body["mobile"]
     assert "seed" not in body["app"]
     assert "paths" not in body
     assert "model_candidates" not in body["vision"]

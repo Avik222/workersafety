@@ -183,6 +183,17 @@ class VisionService:
         if image_bgr is None:
             raise UnsupportedImageError("Image file could not be decoded")
 
+        return self.scan_bgr(image_bgr, zones, conf=conf, log_incidents=log_incidents)
+
+    def scan_bgr(
+        self,
+        image_bgr: np.ndarray,
+        zones: list[ScanZoneInput],
+        conf: float | None = None,
+        log_incidents: bool = False,
+    ) -> ScanResult:
+        self._ensure_model_ready()
+
         orig_h, orig_w = image_bgr.shape[:2]
         vision_cfg = self.config["vision"]
         pipeline_cfg = vision_cfg["pipeline"]

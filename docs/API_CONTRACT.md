@@ -398,6 +398,21 @@ ScanResult:
 - No persons: `persons` empty, scene score 0, level `LOW`.
 - Errors: 415 unsupported type or undecodable image, 413 too large, 422 bad zones or conf, 503 model could not be loaded (message explains next steps).
 
+### 2.6 Video Analysis
+
+- `POST /vision/video`: multipart `video` (file), `zones` (JSON string, same schema and limits as `/vision/scan`), `conf` (optional float within `vision.conf_range`), `sample_fps` (optional float within `video.sample_fps_range`), `log_incidents` (`"true"`/`"false"`, default `"false"`). Returns `202` `{"job_id": str}`.
+  - Errors: `413` (`payload_too_large`) over `video.max_upload_mb`, `415` (`unsupported_media`) unsupported content type or undecodable video, `422` (`validation_error`) bad zones/conf/sample_fps or duration over `video.max_duration_s` (includes limit in `details`), `503` (`model_unavailable`).
+- `GET /vision/video/{job_id}`: returns `{"job_id": str, "state": "queued"|"running"|"done"|"failed"|"cancelled", "progress": {"processed_frames": int, "total_frames": int}, "error": str|null, "result": VideoResult|null}`. Returns `404` (`not_found`) for unknown `job_id`.
+- `DELETE /vision/video/{job_id}`: cancels a running job and discards results. Returns `{"ok": true, "job_id": str}` or `404` (`not_found`).
+- `VideoResult`:
+  - `video`: `{"duration_s": float, "fps": float, "width": int, "height": int, "sample_fps": float, "sampled_frames": int}`
+  - `frames`: `[{"t": float, "persons": [{"track_id": int, "bbox": [x1, y1, x2, y2], "helmet": PpeStatus, "vest": PpeStatus, "helmet_evidence": PpeEvidence, "vest_evidence": PpeEvidence, "zone_ids": [str], "risk": {"score": int, "level": RiskLevel}}], "ppe_boxes": [{"role": str, "bbox": [x1, y1, x2, y2], "confidence": float}]}]`
+  - `tracks`: `[{"id": int, "first_t": float, "last_t": float, "frames": int, "helmet": PpeStatus, "vest": PpeStatus, "helmet_evidence": PpeEvidence, "vest_evidence": PpeEvidence, "zone_dwell_s": {zone_id: float}, "peak_score": int, "level": RiskLevel}]`
+  - `events`: `[{"type": "no_helmet"|"no_vest"|"in_danger_zone", "track_id": int, "start_t": float, "end_t": float, "zone_id"?: str, "confidence": float, "evidence"?: PpeEvidence}]`
+  - `summary`: `{"unique_persons": int, "violation_episodes": int, "violations_by_type": {type: int}, "peak_scene_score": int, "total_zone_dwell_s": float, "mean_scene_score": float}`
+  - `model`: same shape as `ScanResult.model`
+  - `timings`: `{"total_s": float, "per_frame_ms_p50": float}`
+
 ## 3. WebSocket `/ws/stream`
 
 Server to client only. The server may ignore any client message. Each frame is `{"type": ..., "data": ...}`.
@@ -417,3 +432,4 @@ Clients reconnect with backoff. If the socket cannot connect, the UI polls `GET 
 |---|---|
 | initial | First version |
 | 2026-12-02 | Increment 11: two-stage vision pipeline (`VisionStatus.pipeline`, `ScannedPerson.helmet_evidence`/`vest_evidence`, `Violation.evidence`, `ScanResult.timings`, `Benchmarks.vision_eval`, `PpeEvidence` enum) |
+| 2026-12-13 | Increment 13: async video analysis (`POST /vision/video`, `GET /vision/video/{job_id}`, `DELETE /vision/video/{job_id}`, `VideoResult`, `config/public` `vision.video` limits) |

@@ -91,6 +91,19 @@ def build_public_config(config: dict[str, Any]) -> dict[str, Any]:
             "allowed_types": config["vision"]["allowed_types"],
             "max_zones": config["vision"]["max_zones"],
             "max_points_per_zone": config["vision"]["max_points_per_zone"],
+            "video": {
+                "max_upload_mb": config["video"]["max_upload_mb"],
+                "max_duration_s": config["video"]["max_duration_s"],
+                "allowed_types": config["video"]["allowed_types"],
+                "sample_fps": config["video"]["sample_fps"],
+                "sample_fps_range": config["video"]["sample_fps_range"],
+                "max_sampled_frames": config["video"]["max_sampled_frames"],
+            },
+        },
+        "mobile": {
+            key: value
+            for key, value in config["mobile"].items()
+            if key not in ("pin", "token_ttl_s")
         },
     }
 

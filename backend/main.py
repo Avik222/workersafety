@@ -9,6 +9,8 @@ from backend.api import (
     analytics,
     config_public,
     incidents,
+    mobile,
+    mobile_ws,
     scenarios,
     site,
     stream,
@@ -61,7 +63,7 @@ def create_app(start_loop: bool = True) -> FastAPI:
     router = APIRouter(prefix=app_cfg["api_prefix"])
 
     @router.get("/health")
-    async def get_health(request: Request) -> dict[str, str]:
+    async def get_health(request: Request) -> dict[str, object]:
         runtime: SiteRuntime = request.app.state.runtime
         db_status = "ok" if check_db_ok() else "error"
         hazard_status = (
@@ -73,6 +75,7 @@ def create_app(start_loop: bool = True) -> FastAPI:
             "db": db_status,
             "hazard_model": hazard_status,
             "vision_model": runtime.vision_store.status().state,
+            "mobile_sessions": runtime.mobile_sessions.active_session_count(),
         }
 
     router.include_router(config_public.router)
@@ -83,6 +86,8 @@ def create_app(start_loop: bool = True) -> FastAPI:
     router.include_router(stream.router)
     router.include_router(vision.router)
     router.include_router(analytics.router)
+    router.include_router(mobile.router)
+    router.include_router(mobile_ws.router)
 
     application.include_router(router)
     return application

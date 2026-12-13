@@ -9,8 +9,9 @@ INCIDENT_TYPES = (
     "heat_exceedance",
     "noise_exceedance",
     "ppe_violation",
+    "hazard_report",
 )
-INCIDENT_SOURCES = ("twin", "vision")
+INCIDENT_SOURCES = ("twin", "vision", "mobile")
 WORKER_EVENT_TYPES = ("fall", "sos")
 MOVE_MODES = ("walk", "teleport")
 PPE_STATUSES = ("worn", "missing", "unknown")

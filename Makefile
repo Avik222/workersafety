@@ -8,6 +8,9 @@ setup:
 api:
 	python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 
+api-demo:
+	python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+
 ui:
 	cd frontend && npm run dev
 
@@ -31,5 +34,8 @@ warmup-vision:
 
 smoke-e2e:
 	python -m scripts.smoke_e2e
+
+phone:
+	python -m scripts.show_phone_url
 
 all: test lint fe-check

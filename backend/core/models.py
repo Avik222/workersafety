@@ -51,6 +51,22 @@ class RiskBreakdown(BaseModel):
     ml_probability: float | None = None
 
 
+class PhoneInfo(BaseModel):
+    online: bool
+    battery_pct: int | None = None
+    charging: bool | None = None
+    last_seen: datetime | None = None
+    motion_state: Literal["still", "walking", "unknown"] = "unknown"
+    paired_at: datetime | None = None
+    device_label: str | None = None
+
+    @field_serializer("last_seen", "paired_at")
+    def _serialize_dt(self, value: datetime | None) -> str | None:
+        if value is None:
+            return None
+        return format_utc_z(value)
+
+
 class Worker(BaseModel):
     id: str
     name: str
@@ -60,6 +76,7 @@ class Worker(BaseModel):
     sensors: Sensors
     risk: RiskBreakdown
     active_alerts: list[IncidentType]
+    phone: PhoneInfo | None = None
 
 
 class ZoneRisk(BaseModel):

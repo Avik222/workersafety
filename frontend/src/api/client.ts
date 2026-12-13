@@ -16,6 +16,8 @@ import type {
   ScanResult,
   ScenarioSummary,
   SiteState,
+  VideoJob,
+  VideoJobAccepted,
   VisionStatus,
   Worker,
   WorkerEventType,
@@ -209,6 +211,44 @@ export function scanImage(
 ): Promise<ScanResult> {
   const form = buildScanFormData(file, zones, conf, logIncidents);
   return apiSend<ScanResult>("/vision/scan", "POST", form);
+}
+
+export function buildVideoFormData(
+  file: File,
+  zones: DrawnZone[],
+  conf: number,
+  sampleFps: number,
+  logIncidents: boolean
+): FormData {
+  const form = new FormData();
+  form.append("video", file);
+  form.append("zones", JSON.stringify(zones));
+  form.append("conf", String(conf));
+  form.append("sample_fps", String(sampleFps));
+  form.append("log_incidents", logIncidents ? "true" : "false");
+  return form;
+}
+
+export function startVideoJob(
+  file: File,
+  zones: DrawnZone[],
+  conf: number,
+  sampleFps: number,
+  logIncidents: boolean
+): Promise<VideoJobAccepted> {
+  const form = buildVideoFormData(file, zones, conf, sampleFps, logIncidents);
+  return apiSend<VideoJobAccepted>("/vision/video", "POST", form);
+}
+
+export function getVideoJob(jobId: string): Promise<VideoJob> {
+  return apiGet<VideoJob>(`/vision/video/${encodeURIComponent(jobId)}`);
+}
+
+export function cancelVideoJob(jobId: string): Promise<{ ok: boolean; job_id: string }> {
+  return apiSend<{ ok: boolean; job_id: string }>(
+    `/vision/video/${encodeURIComponent(jobId)}`,
+    "DELETE"
+  );
 }
 
 export function getAnalyticsSummary(): Promise<AnalyticsSummary> {

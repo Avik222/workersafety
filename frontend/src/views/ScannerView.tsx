@@ -18,6 +18,7 @@ import { getVisionStatus, scanImage, warmupVision } from "../api/client";
 import { usePublicConfig } from "../api/stream";
 import type { ScanResult, VisionStatus } from "../api/types";
 import { ResultsPanel } from "../scanner/ResultsPanel";
+import { VideoModeSection } from "../scanner/VideoModeSection";
 import { ZoneCanvas } from "../scanner/ZoneCanvas";
 import {
   formatScanError,
@@ -42,6 +43,7 @@ export function ScannerView() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
+  const [scannerTab, setScannerTab] = useState<"photo" | "video">("photo");
   const [mode, setMode] = useState<"draw" | "view">("draw");
   const [layers, setLayers] = useState<OverlayLayers>({
     persons: true,
@@ -326,6 +328,32 @@ export function ScannerView() {
         </div>
       )}
 
+      <div className="inline-flex rounded-control border border-border-subtle bg-surface-1 p-0.5">
+        <button
+          type="button"
+          onClick={() => setScannerTab("photo")}
+          className={`rounded-control px-3 py-1.5 text-xs font-medium transition-colors ${
+            scannerTab === "photo"
+              ? "bg-accent text-slate-950"
+              : "text-text-secondary hover:text-text-primary"
+          }`}
+        >
+          Photo
+        </button>
+        <button
+          type="button"
+          onClick={() => setScannerTab("video")}
+          className={`rounded-control px-3 py-1.5 text-xs font-medium transition-colors ${
+            scannerTab === "video"
+              ? "bg-accent text-slate-950"
+              : "text-text-secondary hover:text-text-primary"
+          }`}
+        >
+          Video
+        </button>
+      </div>
+
+      <div className={scannerTab === "photo" ? "block" : "hidden"}>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-3 min-w-0">
           <Panel className="flex flex-wrap items-center justify-between gap-2">
@@ -585,6 +613,17 @@ export function ScannerView() {
             logIncidentsRequested={logIncidents}
           />
         </aside>
+      </div>
+      </div>
+
+      <div className={scannerTab === "video" ? "block" : "hidden"}>
+        <VideoModeSection
+          config={config}
+          layers={layers}
+          onToggleLayer={(key) =>
+            setLayers((prev) => ({ ...prev, [key]: !prev[key] }))
+          }
+        />
       </div>
     </div>
   );
