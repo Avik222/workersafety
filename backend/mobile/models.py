@@ -139,3 +139,9 @@ class MobileMeResponse(BaseModel):
 
 class MobileSessionInfo(PhoneInfo):
     worker_id: str
+
+
+class PairingInfoResponse(BaseModel):
+    urls: list[str]
+    pin_required: bool = True
+    qr_svg: str

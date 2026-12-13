@@ -11,7 +11,9 @@ import type {
   Incident,
   IncidentListResponse,
   IncidentQueryParams,
+  MobileSessionInfo,
   MoveMode,
+  PairingInfo,
   PublicConfig,
   ScanResult,
   ScenarioSummary,
@@ -23,7 +25,7 @@ import type {
   WorkerEventType,
 } from "./types";
 
-const DEFAULT_API_BASE = "http://localhost:8000/api/v1";
+const DEFAULT_API_BASE = "/api/v1";
 
 export const API_BASE: string =
   (import.meta.env.VITE_API_BASE as string | undefined) || DEFAULT_API_BASE;
@@ -261,4 +263,43 @@ export function getAnalyticsBenchmarks(): Promise<Benchmarks> {
 
 export function getAnalyticsArchitecture(): Promise<Architecture> {
   return apiGet<Architecture>("/analytics/architecture");
+}
+
+export function getMobilePairingInfo(): Promise<PairingInfo> {
+  return apiGet<PairingInfo>("/mobile/pairing-info");
+}
+
+export function getMobileSessions(): Promise<MobileSessionInfo[]> {
+  return apiGet<MobileSessionInfo[]>("/mobile/sessions");
+}
+
+export function getBroadcasts(): Promise<
+  {
+    id: string;
+    ts: string;
+    message: string;
+    severity: string;
+    target: "all" | string[];
+    requires_ack: boolean;
+    acks: string[];
+  }[]
+> {
+  return apiGet("/broadcasts");
+}
+
+export function createBroadcast(payload: {
+  message: string;
+  severity: string;
+  target: "all" | string[];
+  requires_ack: boolean;
+}): Promise<{
+  id: string;
+  ts: string;
+  message: string;
+  severity: string;
+  target: "all" | string[];
+  requires_ack: boolean;
+  acks: string[];
+}> {
+  return apiSend("/broadcasts", "POST", JSON.stringify(payload));
 }

@@ -141,7 +141,7 @@ benchmarks:
     - {ref: "[4]", name: "SD-YOLOv5 helmet detection", metric: AP, value: 93.7, unit: "%", note: "baseline 90.9% AP; 45.14 FPS vs 52.8 FPS"}
 architecture:
   layers:
-    - {id: sensing, title: "Sensing", status: simulated, nodes: ["Helmet and wristband (heart rate, fall, SOS)", "Gas, heat and noise sensors", "Site camera (uploaded photo)", "Zone position tracking"]}
+    - {id: sensing, title: "Sensing", status: simulated, nodes: ["Helmet and wristband (heart rate, fall, SOS)", "Gas, heat and noise sensors", "Site camera (uploaded photo)", "Zone position tracking", "Worker phone app: real phone sensors via HTTPS, location and heart rate simulated"]}
     - {id: edge, title: "Edge MQTT", status: simulated, nodes: ["Edge gateway (in-process)", "MQTT-style topic bus", "Filtering and buffering"]}
     - {id: intelligence, title: "AI / CV and Risk Scoring", status: live, nodes: ["YOLOv8 PPE detector", "Rule-based risk scoring", "scikit-learn hazard classifier"]}
     - {id: action, title: "Action", status: live, nodes: ["Buzzer, vibration and app alerts", "Live dashboard", "SQLite incident log", "Trend analytics"]}

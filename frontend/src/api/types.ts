@@ -98,6 +98,17 @@ export interface Worker {
   sensors: Sensors;
   risk: RiskBreakdown;
   active_alerts: IncidentType[];
+  phone?: PhoneInfo | null;
+}
+
+export interface PairingInfo {
+  urls: string[];
+  pin_required: boolean;
+  qr_svg: string;
+}
+
+export interface MobileSessionInfo extends PhoneInfo {
+  worker_id: string;
 }
 
 export interface ZoneRisk {

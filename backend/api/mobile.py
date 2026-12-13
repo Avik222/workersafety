@@ -1,6 +1,9 @@
 import asyncio
+from io import BytesIO
 from typing import Annotated
 
+import qrcode
+import qrcode.image.svg
 from fastapi import APIRouter, Depends, File, Form, Header, Request, UploadFile
 
 from backend.api.errors import AppError
@@ -15,6 +18,7 @@ from backend.mobile.models import (
     MobileSessionInfo,
     MobileTelemetryRequest,
     MobileWorkerListItem,
+    PairingInfoResponse,
     PairRequest,
     PairResponse,
 )
@@ -22,6 +26,7 @@ from backend.mobile.service import MobileService
 from backend.mobile.sessions import SessionRecord
 from backend.runtime import SiteRuntime
 from backend.vision.service import UnsupportedImageError, VisionModelUnavailableError
+from scripts.show_phone_url import get_lan_ipv4_addresses
 
 router = APIRouter(tags=["mobile"])
 
@@ -165,3 +170,25 @@ async def list_mobile_sessions(
     service: Annotated[MobileService, Depends(get_mobile_service)],
 ) -> list[MobileSessionInfo]:
     return service.session_store.list_sessions()
+
+
+@router.get("/mobile/pairing-info", response_model=PairingInfoResponse)
+async def get_mobile_pairing_info() -> PairingInfoResponse:
+    ips = get_lan_ipv4_addresses()
+    urls = (
+        [f"https://{ip}:5173/worker.html" for ip in ips]
+        if ips
+        else ["https://localhost:5173/worker.html"]
+    )
+    qr = qrcode.QRCode(
+        box_size=10,
+        border=2,
+        image_factory=qrcode.image.svg.SvgPathImage,
+    )
+    qr.add_data(urls[0])
+    qr.make(fit=True)
+    img = qr.make_image()
+    buf = BytesIO()
+    img.save(buf)
+    qr_svg = buf.getvalue().decode("utf-8")
+    return PairingInfoResponse(urls=urls, pin_required=True, qr_svg=qr_svg)

@@ -7,6 +7,15 @@ Target runtime: **5 minutes**. Keep both servers running before starting:
 
 ---
 
+### 4b. Worker Phone App (2:00)
+
+- **Setup (3 terminals)**: `make api-demo`, `cd frontend && npm run dev:phone`, and `make phone` (or open the **Phones** panel on the Digital Twin and click **Pair a phone** to show the QR code).
+- **Pair & PPE**: Scan the QR code on the phone (or open `https://localhost:5173/worker.html` in a second browser window narrowed to phone width), pair as `Worker #042` with PIN `1234`, and run a quick PPE check.
+- **Simulated Check-in**: Tap the **Gas / Excavation Pit** on the phone's mini-map; show the worker walking into the pit on the 3D Twin and the phone receiving `zone_warning`.
+- **Fall & SOS**: Open **Me → Developer Simulator → Simulate fall**, let the countdown time out (or hold **SOS**), then acknowledge the incident from the supervisor **Incident Feed** and show `"Help is on the way"` on the phone.
+- **Broadcast**: Send an **Evacuate** broadcast from the **Broadcasts** panel and acknowledge it on the phone.
+- **Fallback**: If campus Wi-Fi blocks phone-to-laptop traffic, use a phone hotspot or demo with two browser windows side by side using the **Motion Simulator**.
+
 ## 0:00 – 0:45 | 1. Problem, Objective & Digital Twin Overview (Tab 1: Digital Twin)
 
 - **Screen**: Default **Digital Twin** tab (`http://localhost:5173/#twin`), `All clear` baseline.
@@ -18,6 +27,15 @@ Target runtime: **5 minutes**. Keep both servers running before starting:
 
 ---
 
+### 4b. Worker Phone App (2:00)
+
+- **Setup (3 terminals)**: `make api-demo`, `cd frontend && npm run dev:phone`, and `make phone` (or open the **Phones** panel on the Digital Twin and click **Pair a phone** to show the QR code).
+- **Pair & PPE**: Scan the QR code on the phone (or open `https://localhost:5173/worker.html` in a second browser window narrowed to phone width), pair as `Worker #042` with PIN `1234`, and run a quick PPE check.
+- **Simulated Check-in**: Tap the **Gas / Excavation Pit** on the phone's mini-map; show the worker walking into the pit on the 3D Twin and the phone receiving `zone_warning`.
+- **Fall & SOS**: Open **Me → Developer Simulator → Simulate fall**, let the countdown time out (or hold **SOS**), then acknowledge the incident from the supervisor **Incident Feed** and show `"Help is on the way"` on the phone.
+- **Broadcast**: Send an **Evacuate** broadcast from the **Broadcasts** panel and acknowledge it on the phone.
+- **Fallback**: If campus Wi-Fi blocks phone-to-laptop traffic, use a phone hotspot or demo with two browser windows side by side using the **Motion Simulator**.
+
 ## 0:45 – 1:30 | 2. System Architecture (Tab 3: Analytics & Architecture)
 
 - **Click**: **Analytics & Architecture** tab in the top navigation bar.
@@ -28,6 +46,15 @@ Target runtime: **5 minutes**. Keep both servers running before starting:
   > "Wearables and gas/heat/noise sensors are simulated in Python and published onto an in-process MQTT-style topic bus. The risk engine, scikit-learn hazard classifier, YOLOv8 PPE detector, SQLite incident log, and HUD are live software components."
 
 ---
+
+### 4b. Worker Phone App (2:00)
+
+- **Setup (3 terminals)**: `make api-demo`, `cd frontend && npm run dev:phone`, and `make phone` (or open the **Phones** panel on the Digital Twin and click **Pair a phone** to show the QR code).
+- **Pair & PPE**: Scan the QR code on the phone (or open `https://localhost:5173/worker.html` in a second browser window narrowed to phone width), pair as `Worker #042` with PIN `1234`, and run a quick PPE check.
+- **Simulated Check-in**: Tap the **Gas / Excavation Pit** on the phone's mini-map; show the worker walking into the pit on the 3D Twin and the phone receiving `zone_warning`.
+- **Fall & SOS**: Open **Me → Developer Simulator → Simulate fall**, let the countdown time out (or hold **SOS**), then acknowledge the incident from the supervisor **Incident Feed** and show `"Help is on the way"` on the phone.
+- **Broadcast**: Send an **Evacuate** broadcast from the **Broadcasts** panel and acknowledge it on the phone.
+- **Fallback**: If campus Wi-Fi blocks phone-to-laptop traffic, use a phone hotspot or demo with two browser windows side by side using the **Motion Simulator**.
 
 ## 1:30 – 2:30 | 3. Digital Twin: Zone Breach, Gas Leak, Alert Banner & MQTT (Tab 1)
 
@@ -41,6 +68,15 @@ Target runtime: **5 minutes**. Keep both servers running before starting:
 
 ---
 
+### 4b. Worker Phone App (2:00)
+
+- **Setup (3 terminals)**: `make api-demo`, `cd frontend && npm run dev:phone`, and `make phone` (or open the **Phones** panel on the Digital Twin and click **Pair a phone** to show the QR code).
+- **Pair & PPE**: Scan the QR code on the phone (or open `https://localhost:5173/worker.html` in a second browser window narrowed to phone width), pair as `Worker #042` with PIN `1234`, and run a quick PPE check.
+- **Simulated Check-in**: Tap the **Gas / Excavation Pit** on the phone's mini-map; show the worker walking into the pit on the 3D Twin and the phone receiving `zone_warning`.
+- **Fall & SOS**: Open **Me → Developer Simulator → Simulate fall**, let the countdown time out (or hold **SOS**), then acknowledge the incident from the supervisor **Incident Feed** and show `"Help is on the way"` on the phone.
+- **Broadcast**: Send an **Evacuate** broadcast from the **Broadcasts** panel and acknowledge it on the phone.
+- **Fallback**: If campus Wi-Fi blocks phone-to-laptop traffic, use a phone hotspot or demo with two browser windows side by side using the **Motion Simulator**.
+
 ## 2:30 – 3:15 | 4. Crane Breach & Worker Fall Scenarios (Tab 1)
 
 - **Action 1**: Click **Crane breach** in **Simulated scenarios**.
@@ -50,6 +86,15 @@ Target runtime: **5 minutes**. Keep both servers running before starting:
 - **Action 3**: Click **All clear** to reset the site cleanly.
 
 ---
+
+### 4b. Worker Phone App (2:00)
+
+- **Setup (3 terminals)**: `make api-demo`, `cd frontend && npm run dev:phone`, and `make phone` (or open the **Phones** panel on the Digital Twin and click **Pair a phone** to show the QR code).
+- **Pair & PPE**: Scan the QR code on the phone (or open `https://localhost:5173/worker.html` in a second browser window narrowed to phone width), pair as `Worker #042` with PIN `1234`, and run a quick PPE check.
+- **Simulated Check-in**: Tap the **Gas / Excavation Pit** on the phone's mini-map; show the worker walking into the pit on the 3D Twin and the phone receiving `zone_warning`.
+- **Fall & SOS**: Open **Me → Developer Simulator → Simulate fall**, let the countdown time out (or hold **SOS**), then acknowledge the incident from the supervisor **Incident Feed** and show `"Help is on the way"` on the phone.
+- **Broadcast**: Send an **Evacuate** broadcast from the **Broadcasts** panel and acknowledge it on the phone.
+- **Fallback**: If campus Wi-Fi blocks phone-to-laptop traffic, use a phone hotspot or demo with two browser windows side by side using the **Motion Simulator**.
 
 ## 3:15 – 4:15 | 5. AI Vision PPE & Danger-Zone Scanner (Tab 2: Vision Scanner)
 
@@ -63,6 +108,15 @@ Target runtime: **5 minutes**. Keep both servers running before starting:
   - **Results** column: Scene risk score, per-stage timings (`person`, `ppe`, `post`), per-person table with explicit evidence labels (`worn (detected)`, `worn (colour check)`, `missing (inferred)`, `unknown` when uncertain), plain-language violations, and **Export annotated image** button.
 
 ---
+
+### 4b. Worker Phone App (2:00)
+
+- **Setup (3 terminals)**: `make api-demo`, `cd frontend && npm run dev:phone`, and `make phone` (or open the **Phones** panel on the Digital Twin and click **Pair a phone** to show the QR code).
+- **Pair & PPE**: Scan the QR code on the phone (or open `https://localhost:5173/worker.html` in a second browser window narrowed to phone width), pair as `Worker #042` with PIN `1234`, and run a quick PPE check.
+- **Simulated Check-in**: Tap the **Gas / Excavation Pit** on the phone's mini-map; show the worker walking into the pit on the 3D Twin and the phone receiving `zone_warning`.
+- **Fall & SOS**: Open **Me → Developer Simulator → Simulate fall**, let the countdown time out (or hold **SOS**), then acknowledge the incident from the supervisor **Incident Feed** and show `"Help is on the way"` on the phone.
+- **Broadcast**: Send an **Evacuate** broadcast from the **Broadcasts** panel and acknowledge it on the phone.
+- **Fallback**: If campus Wi-Fi blocks phone-to-laptop traffic, use a phone hotspot or demo with two browser windows side by side using the **Motion Simulator**.
 
 ## 4:15 – 5:00 | 6. Analytics, Honest Benchmarks & Limitations (Tab 3)
 
@@ -80,10 +134,37 @@ Target runtime: **5 minutes**. Keep both servers running before starting:
 
 ---
 
+### 4b. Worker Phone App (2:00)
+
+- **Setup (3 terminals)**: `make api-demo`, `cd frontend && npm run dev:phone`, and `make phone` (or open the **Phones** panel on the Digital Twin and click **Pair a phone** to show the QR code).
+- **Pair & PPE**: Scan the QR code on the phone (or open `https://localhost:5173/worker.html` in a second browser window narrowed to phone width), pair as `Worker #042` with PIN `1234`, and run a quick PPE check.
+- **Simulated Check-in**: Tap the **Gas / Excavation Pit** on the phone's mini-map; show the worker walking into the pit on the 3D Twin and the phone receiving `zone_warning`.
+- **Fall & SOS**: Open **Me → Developer Simulator → Simulate fall**, let the countdown time out (or hold **SOS**), then acknowledge the incident from the supervisor **Incident Feed** and show `"Help is on the way"` on the phone.
+- **Broadcast**: Send an **Evacuate** broadcast from the **Broadcasts** panel and acknowledge it on the phone.
+- **Fallback**: If campus Wi-Fi blocks phone-to-laptop traffic, use a phone hotspot or demo with two browser windows side by side using the **Motion Simulator**.
+
 ## Fallback Plan (If Live Demo Encounters Issues)
 
 | Issue | Fallback Action |
-|---|---|
+|---
+
+### 4b. Worker Phone App (2:00)
+
+- **Setup (3 terminals)**: `make api-demo`, `cd frontend && npm run dev:phone`, and `make phone` (or open the **Phones** panel on the Digital Twin and click **Pair a phone** to show the QR code).
+- **Pair & PPE**: Scan the QR code on the phone (or open `https://localhost:5173/worker.html` in a second browser window narrowed to phone width), pair as `Worker #042` with PIN `1234`, and run a quick PPE check.
+- **Simulated Check-in**: Tap the **Gas / Excavation Pit** on the phone's mini-map; show the worker walking into the pit on the 3D Twin and the phone receiving `zone_warning`.
+- **Fall & SOS**: Open **Me → Developer Simulator → Simulate fall**, let the countdown time out (or hold **SOS**), then acknowledge the incident from the supervisor **Incident Feed** and show `"Help is on the way"` on the phone.
+- **Broadcast**: Send an **Evacuate** broadcast from the **Broadcasts** panel and acknowledge it on the phone.
+- **Fallback**: If campus Wi-Fi blocks phone-to-laptop traffic, use a phone hotspot or demo with two browser windows side by side using the **Motion Simulator**.|---
+
+### 4b. Worker Phone App (2:00)
+
+- **Setup (3 terminals)**: `make api-demo`, `cd frontend && npm run dev:phone`, and `make phone` (or open the **Phones** panel on the Digital Twin and click **Pair a phone** to show the QR code).
+- **Pair & PPE**: Scan the QR code on the phone (or open `https://localhost:5173/worker.html` in a second browser window narrowed to phone width), pair as `Worker #042` with PIN `1234`, and run a quick PPE check.
+- **Simulated Check-in**: Tap the **Gas / Excavation Pit** on the phone's mini-map; show the worker walking into the pit on the 3D Twin and the phone receiving `zone_warning`.
+- **Fall & SOS**: Open **Me → Developer Simulator → Simulate fall**, let the countdown time out (or hold **SOS**), then acknowledge the incident from the supervisor **Incident Feed** and show `"Help is on the way"` on the phone.
+- **Broadcast**: Send an **Evacuate** broadcast from the **Broadcasts** panel and acknowledge it on the phone.
+- **Fallback**: If campus Wi-Fi blocks phone-to-laptop traffic, use a phone hotspot or demo with two browser windows side by side using the **Motion Simulator**.|
 | **No internet / Hugging Face download fails** | Run `POST /api/v1/vision/warmup` beforehand (`make warmup-vision`). If offline and uncached, show the `503 model_unavailable` / fallback warning in the UI and use pre-captured screenshots in `docs/screenshots/`. |
 | **WebGL unavailable in browser** | The Twin displays its built-in WebGL-unavailable message; run `make smoke-e2e` in a terminal to demonstrate live backend scoring, alerts, and latency measurements, and show `docs/screenshots/twin.png`. |
 | **Frontend or port conflict** | Run `make smoke-e2e` in terminal to prove all REST endpoints, SQLite incident logging, and analytics calculations work end-to-end. |

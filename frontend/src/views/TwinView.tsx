@@ -22,7 +22,9 @@ import { AlertBanner } from "../panels/AlertBanner";
 import { EnvironmentPanel } from "../panels/EnvironmentPanel";
 import { Hud } from "../panels/Hud";
 import { IncidentFeed } from "../panels/IncidentFeed";
+import { BroadcastPanel } from "../panels/BroadcastPanel";
 import { MqttConsole } from "../panels/MqttConsole";
+import { PhonesPanel } from "../panels/PhonesPanel";
 import { ScenarioBar } from "../panels/ScenarioBar";
 import { WorkerPanel } from "../panels/WorkerPanel";
 import { SiteScene } from "../twin/SiteScene";
@@ -287,6 +289,8 @@ export function TwinView() {
               environment={siteState.environment}
             />
             <WorkerPanel config={config} worker={selectedWorker} />
+            <PhonesPanel />
+            <BroadcastPanel config={config} />
           </aside>
 
           {canvasBlock}

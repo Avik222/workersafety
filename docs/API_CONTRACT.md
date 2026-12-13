@@ -433,3 +433,4 @@ Clients reconnect with backoff. If the socket cannot connect, the UI polls `GET 
 | initial | First version |
 | 2026-12-02 | Increment 11: two-stage vision pipeline (`VisionStatus.pipeline`, `ScannedPerson.helmet_evidence`/`vest_evidence`, `Violation.evidence`, `ScanResult.timings`, `Benchmarks.vision_eval`, `PpeEvidence` enum) |
 | 2026-12-13 | Increment 13: async video analysis (`POST /vision/video`, `GET /vision/video/{job_id}`, `DELETE /vision/video/{job_id}`, `VideoResult`, `config/public` `vision.video` limits) |
+| 2026-12-13 | Increment 18: mobile pairing info (`GET /mobile/pairing-info` returning `urls`, `pin_required`, `qr_svg`) |

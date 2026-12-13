@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:phone": "VITE_HTTPS=1 vite --host",
+    "dev:phone": "vite --host --mode phone",
     "build": "tsc -b && vite build",
     "test": "vitest run",
     "lint": "eslint .",

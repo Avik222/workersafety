@@ -4,6 +4,14 @@ import socket
 def get_lan_ipv4_addresses() -> list[str]:
     ips: list[str] = []
     try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            addr = s.getsockname()[0]
+            if not addr.startswith("127."):
+                ips.append(addr)
+    except OSError:
+        pass
+    try:
         hostname = socket.gethostname()
         for info in socket.getaddrinfo(hostname, None, socket.AF_INET):
             addr = str(info[4][0])
@@ -11,15 +19,6 @@ def get_lan_ipv4_addresses() -> list[str]:
                 ips.append(addr)
     except OSError:
         pass
-    if not ips:
-        try:
-            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-                s.connect(("8.8.8.8", 80))
-                addr = s.getsockname()[0]
-                if not addr.startswith("127."):
-                    ips.append(addr)
-        except OSError:
-            pass
     return ips
 
 
