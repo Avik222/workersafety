@@ -8,6 +8,7 @@ import {
   pairMobileWorker,
   type MobileWorkerListItem,
 } from "../api/client";
+import { unlockWorkerAudio } from "../feedback";
 import type { WorkerSession } from "../session";
 
 interface PairScreenProps {
@@ -59,6 +60,7 @@ export function PairScreen({ notice, onPaired }: PairScreenProps) {
     }
     setSubmitting(true);
     setError(null);
+    unlockWorkerAudio();
     try {
       const res = await pairMobileWorker(selectedId, pin.trim(), deviceLabel.trim());
       onPaired({

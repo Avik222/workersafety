@@ -1,5 +1,5 @@
-import { Bell, FileWarning, Home, ShieldAlert, User } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Bell, FileWarning, Home, User } from "lucide-react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 
 import type { PublicConfig } from "../api/types";
 import { Panel } from "../ui";
@@ -9,18 +9,34 @@ import {
   unpairMobileWorker,
 } from "./api/client";
 import { useMobileSocket } from "./api/useMobileSocket";
+import { AlertOverlay, type ActiveOverlayItem } from "./components/AlertOverlay";
+import { FallOverlay } from "./components/FallOverlay";
+import { SosButton, SosOverlay } from "./components/SosOverlay";
+import { createInitialFallFlowState, fallFlowReducer } from "./fallFlow";
+import { playWorkerAlertTone, vibrateWorker } from "./feedback";
+import { classifyMotionState, FallDetector } from "./motion/fallDetector";
+import {
+  getMotionSensorStatus,
+  requestMotionPermission,
+  subscribeDeviceMotion,
+  type MotionSample,
+  type MotionSensorStatus,
+} from "./motion/sensors";
+import { playMotionTrace } from "./motion/simulator";
+import type { MotionTraceName } from "./motion/traces";
 import { OfflineEventQueue, type OfflineQueueSnapshot } from "./queue";
 import { AlertsScreen } from "./screens/AlertsScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { MeScreen } from "./screens/MeScreen";
 import { PairScreen } from "./screens/PairScreen";
-import { ReportScreen } from "./screens/ReportScreen";
+import { ReportScreen, type SubmittedHazardReport } from "./screens/ReportScreen";
 import {
   clearSession,
   loadSession,
   saveSession,
   type WorkerSession,
 } from "./session";
+import { createInitialSosFlowState, sosFlowReducer } from "./sosFlow";
 import { useTelemetryLoop } from "./telemetry";
 
 type WorkerTab = "home" | "alerts" | "report" | "me";
@@ -36,7 +52,28 @@ export function WorkerApp() {
   const [charging, setCharging] = useState<boolean | undefined>(undefined);
   const [simHeartRate, setSimHeartRate] = useState<number>(78);
   const [wakeLockEnabled, setWakeLockEnabled] = useState<boolean>(true);
+  const [sensorStatus, setSensorStatus] = useState<MotionSensorStatus>(() =>
+    getMotionSensorStatus()
+  );
+  const [activeTrace, setActiveTrace] = useState<MotionTraceName | null>(null);
+  const [recentReports, setRecentReports] = useState<SubmittedHazardReport[]>([]);
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => new Set());
+
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+  const motionWindowRef = useRef<MotionSample[]>([]);
+  const motionStateRef = useRef<"still" | "walking" | "unknown">("unknown");
+  const fallDetectorRef = useRef<FallDetector | null>(null);
+
+  const [fallState, dispatchFall] = useReducer(
+    fallFlowReducer,
+    undefined,
+    createInitialFallFlowState
+  );
+  const [sosState, dispatchSos] = useReducer(
+    sosFlowReducer,
+    undefined,
+    createInitialSosFlowState
+  );
 
   const queue = useMemo(() => new OfflineEventQueue(100), []);
   const [queueSnap, setQueueSnap] = useState<OfflineQueueSnapshot>(() =>
@@ -62,6 +99,7 @@ export function WorkerApp() {
       .then((cfg) => {
         setConfig(cfg);
         queue.setMaxItems(cfg.mobile.offline_queue.max_items);
+        fallDetectorRef.current = new FallDetector(cfg.mobile.fall);
       })
       .catch((err) => {
         setConfigError(err instanceof Error ? err.message : "Failed to load config");
@@ -100,15 +138,18 @@ export function WorkerApp() {
       setBatteryPct(Math.round(batRef.level * 100));
       setCharging(batRef.charging);
     };
-    nav.getBattery().then((bat) => {
-      if (!mounted) {
-        return;
-      }
-      batRef = bat;
-      sync();
-      bat.addEventListener("levelchange", sync);
-      bat.addEventListener("chargingchange", sync);
-    }).catch(() => {});
+    nav
+      .getBattery()
+      .then((bat) => {
+        if (!mounted) {
+          return;
+        }
+        batRef = bat;
+        sync();
+        bat.addEventListener("levelchange", sync);
+        bat.addEventListener("chargingchange", sync);
+      })
+      .catch(() => {});
     return () => {
       mounted = false;
       if (batRef) {
@@ -158,6 +199,70 @@ export function WorkerApp() {
     };
   }, [session, wakeLockEnabled, wakeLockSupported]);
 
+  const handleMotionSample = useCallback(
+    (sample: MotionSample) => {
+      const win = motionWindowRef.current;
+      win.push(sample);
+      if (win.length > 25) {
+        win.shift();
+      }
+      motionStateRef.current = classifyMotionState(win);
+
+      const detector = fallDetectorRef.current;
+      if (detector && config && session) {
+        const res = detector.push(sample);
+        if (res.suspected) {
+          dispatchFall({
+            type: "suspected",
+            countdownS: config.mobile.fall.confirm_countdown_s,
+          });
+        }
+      }
+    },
+    [config, session]
+  );
+
+  useEffect(() => {
+    if (!session || sensorStatus !== "active") {
+      return;
+    }
+    return subscribeDeviceMotion(handleMotionSample);
+  }, [handleMotionSample, sensorStatus, session]);
+
+  useEffect(() => {
+    if (fallState.phase !== "countdown") {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      playWorkerAlertTone("CRITICAL", false);
+      vibrateWorker([300, 150, 300]);
+      dispatchFall({ type: "tick" });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [fallState.phase]);
+
+  const prevFallPhaseRef = useRef(fallState.phase);
+  useEffect(() => {
+    if (
+      prevFallPhaseRef.current === "countdown" &&
+      fallState.phase === "notified" &&
+      fallState.confirmedBy === "timeout"
+    ) {
+      queue.enqueue("fall_confirmed", { confirmed_by: "timeout" });
+    }
+    prevFallPhaseRef.current = fallState.phase;
+  }, [fallState.confirmedBy, fallState.phase, queue]);
+
+  useEffect(() => {
+    if (sosState.phase !== "sent_cancellable") {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      dispatchSos({ type: "cancel_tick" });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [sosState.phase]);
+
   const {
     status: connectionStatus,
     worker,
@@ -170,6 +275,16 @@ export function WorkerApp() {
     onSessionRevoked: handleSessionEnded,
   });
 
+  useEffect(() => {
+    const helpAck = alerts.find(
+      (a) => a.kind === "help_acknowledged" && !a.acknowledged
+    );
+    if (helpAck) {
+      dispatchFall({ type: "help_acknowledged", ts: helpAck.ts });
+      dispatchSos({ type: "help_acknowledged", ts: helpAck.ts });
+    }
+  }, [alerts]);
+
   useTelemetryLoop({
     token: session?.token ?? null,
     intervalSeconds: config?.mobile.telemetry_interval_s ?? 5,
@@ -179,7 +294,7 @@ export function WorkerApp() {
       charging,
       heart_rate_bpm: simHeartRate,
       heart_rate_source: "simulated",
-      motion: { state: "unknown" },
+      motion: { state: motionStateRef.current },
     }),
   });
 
@@ -221,17 +336,112 @@ export function WorkerApp() {
       (b) => b.requires_ack && !b.acks.includes(session.workerId)
     ).length;
 
+  let overlayItem: ActiveOverlayItem | null = null;
+  const pendingBroadcast = broadcasts.find(
+    (b) =>
+      b.requires_ack &&
+      !b.acks.includes(session.workerId) &&
+      !dismissedIds.has(`b:${b.id}`)
+  );
+  if (pendingBroadcast) {
+    overlayItem = {
+      id: pendingBroadcast.id,
+      source: "broadcast",
+      severity: pendingBroadcast.severity,
+      title: "Supervisor Broadcast",
+      message: pendingBroadcast.message,
+      requiresAck: pendingBroadcast.requires_ack,
+    };
+  } else {
+    const activeAlert = alerts.find(
+      (a) =>
+        !a.acknowledged &&
+        a.kind !== "help_acknowledged" &&
+        !dismissedIds.has(`a:${a.id}`)
+    );
+    if (activeAlert) {
+      overlayItem = {
+        id: activeAlert.id,
+        source: "alert",
+        severity: activeAlert.severity,
+        title: activeAlert.kind.replace("_", " "),
+        message: activeAlert.message,
+        requiresAck: activeAlert.requires_ack,
+      };
+    }
+  }
+
+  const offline = connectionStatus === "offline";
+
   return (
     <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col pb-20">
+      <AlertOverlay
+        item={overlayItem}
+        vibrationPatterns={config.mobile.alerts.vibration_patterns}
+        onAcknowledge={(item) => {
+          if (item.source === "alert") {
+            markAlertAcked(item.id);
+            queue.enqueue("ack_alert", { alert_id: item.id });
+          } else {
+            markBroadcastAcked(item.id, session.workerId);
+            queue.enqueue("ack_broadcast", { broadcast_id: item.id });
+          }
+        }}
+        onDismiss={(item) => {
+          setDismissedIds((prev) => {
+            const next = new Set(prev);
+            next.add(`${item.source === "alert" ? "a" : "b"}:${item.id}`);
+            return next;
+          });
+        }}
+      />
+
+      <FallOverlay
+        state={fallState}
+        offline={offline}
+        onImOk={() => {
+          dispatchFall({ type: "cancel" });
+          queue.enqueue("fall_cancelled", {});
+        }}
+        onNeedHelp={() => {
+          dispatchFall({ type: "confirm_worker" });
+          queue.enqueue("fall_confirmed", { confirmed_by: "worker" });
+        }}
+        onDismiss={() => dispatchFall({ type: "dismiss" })}
+      />
+
+      <SosOverlay
+        state={sosState}
+        offline={offline}
+        onCancelSos={() => {
+          dispatchSos({ type: "cancel_sos" });
+          queue.enqueue("sos_cancelled", {});
+        }}
+        onDismiss={() => dispatchSos({ type: "dismiss" })}
+      />
+
       <main className="flex-1 px-3 py-3">
         {tab === "home" && (
           <HomeScreen
             config={config}
+            token={session.token}
             workerName={session.workerName}
             worker={worker}
             connectionStatus={connectionStatus}
             queue={queueSnap}
             batteryPct={batteryPct}
+            sensorStatus={sensorStatus}
+            onEnableSensors={() => {
+              void requestMotionPermission().then(setSensorStatus);
+            }}
+            onSelfReportPpe={(helmetOn, vestOn) => {
+              queue.enqueue("ppe_check", {
+                helmet: helmetOn ? "worn" : "missing",
+                vest: vestOn ? "worn" : "missing",
+                source: "self_report",
+              });
+            }}
+            onScanCompleted={() => {}}
             onTapMap={(x, z) => {
               queue.enqueue("position", { x, z, mode: "walk" });
             }}
@@ -252,7 +462,30 @@ export function WorkerApp() {
             }}
           />
         )}
-        {tab === "report" && <ReportScreen />}
+        {tab === "report" && (
+          <ReportScreen
+            config={config}
+            offline={offline}
+            recentReports={recentReports}
+            onSubmitReport={(hazardType, note, photoRef) => {
+              const ev = queue.enqueue("hazard_report", {
+                hazard_type: hazardType,
+                note: note || undefined,
+                photo_ref: photoRef,
+              });
+              setRecentReports((prev) => [
+                {
+                  id: ev.client_id,
+                  hazardType,
+                  note,
+                  ts: ev.ts,
+                  offline,
+                },
+                ...prev.slice(0, 19),
+              ]);
+            }}
+          />
+        )}
         {tab === "me" && (
           <MeScreen
             config={config}
@@ -263,8 +496,13 @@ export function WorkerApp() {
             wakeLockEnabled={wakeLockEnabled}
             wakeLockSupported={wakeLockSupported}
             simHeartRate={simHeartRate}
+            activeTrace={activeTrace}
             onToggleWakeLock={() => setWakeLockEnabled((v) => !v)}
             onChangeSimHeartRate={setSimHeartRate}
+            onSimulateMotion={(trace) => {
+              setActiveTrace(trace);
+              playMotionTrace(trace, handleMotionSample, () => setActiveTrace(null));
+            }}
             onUnpair={() => {
               void unpairMobileWorker(session.token).catch(() => {});
               clearSession();
@@ -275,14 +513,18 @@ export function WorkerApp() {
         )}
       </main>
 
-      <button
-        type="button"
-        aria-label="SOS emergency button"
-        onClick={() => setTab("alerts")}
-        className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full border-2 border-red-300 bg-red-600 text-white shadow-lg active:scale-95"
-      >
-        <ShieldAlert className="h-6 w-6" />
-      </button>
+      <SosButton
+        holdMs={config.mobile.sos.hold_ms}
+        onHoldStart={() => dispatchSos({ type: "hold_start" })}
+        onHoldCancel={() => dispatchSos({ type: "hold_cancel" })}
+        onHoldComplete={() => {
+          dispatchSos({
+            type: "hold_complete",
+            cancelWindowS: config.mobile.sos.cancel_window_s,
+          });
+          queue.enqueue("sos", {});
+        }}
+      />
 
       <nav className="fixed bottom-0 left-0 right-0 z-20 mx-auto flex max-w-md border-t border-border-subtle bg-surface-1 pb-[env(safe-area-inset-bottom)]">
         {(

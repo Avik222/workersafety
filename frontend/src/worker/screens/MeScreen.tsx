@@ -3,6 +3,7 @@ import { LogOut, Smartphone } from "lucide-react";
 import type { PublicConfig } from "../../api/types";
 import { Button, Panel, PanelHeader, Slider, Toggle } from "../../ui";
 import type { MobileConnectionStatus } from "../api/useMobileSocket";
+import type { MotionTraceName } from "../motion/traces";
 import type { OfflineQueueSnapshot } from "../queue";
 
 interface MeScreenProps {
@@ -14,8 +15,10 @@ interface MeScreenProps {
   wakeLockEnabled: boolean;
   wakeLockSupported: boolean;
   simHeartRate: number;
+  activeTrace: MotionTraceName | null;
   onToggleWakeLock: () => void;
   onChangeSimHeartRate: (hr: number) => void;
+  onSimulateMotion: (trace: MotionTraceName) => void;
   onUnpair: () => void;
 }
 
@@ -28,8 +31,10 @@ export function MeScreen({
   wakeLockEnabled,
   wakeLockSupported,
   simHeartRate,
+  activeTrace,
   onToggleWakeLock,
   onChangeSimHeartRate,
+  onSimulateMotion,
   onUnpair,
 }: MeScreenProps) {
   const hrRange = config.sensor_ranges.heart_rate_bpm;
@@ -102,6 +107,33 @@ export function MeScreen({
               step={hrRange.step}
               onChange={(e) => onChangeSimHeartRate(Number(e.target.value))}
             />
+            <div className="pt-2">
+              <div className="mb-1.5 text-xs text-text-secondary">
+                Simulated motion {activeTrace ? `(playing: ${activeTrace})` : ""}
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    { id: "walking", label: "Walk" },
+                    { id: "sitting", label: "Sit down" },
+                    { id: "jumping", label: "Jump" },
+                    { id: "phone_drop", label: "Drop phone" },
+                    { id: "fall", label: "Simulate fall" },
+                    { id: "stumble", label: "Stumble" },
+                  ] as const
+                ).map((item) => (
+                  <Button
+                    key={item.id}
+                    variant="secondary"
+                    size="sm"
+                    disabled={activeTrace !== null}
+                    onClick={() => onSimulateMotion(item.id)}
+                  >
+                    {item.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
           </div>
         </Panel>
       )}

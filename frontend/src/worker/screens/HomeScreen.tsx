@@ -1,4 +1,5 @@
 import {
+  Activity,
   Battery,
   CheckCircle2,
   HardHat,
@@ -10,30 +11,44 @@ import {
 } from "lucide-react";
 
 import type { PublicConfig, Worker } from "../../api/types";
-import { Badge, Panel } from "../../ui";
+import { Badge, Button, Panel } from "../../ui";
 import type { MobileConnectionStatus } from "../api/useMobileSocket";
+import { PpeCheckCard } from "../components/PpeCheckCard";
+import type { MotionSensorStatus } from "../motion/sensors";
 import type { OfflineQueueSnapshot } from "../queue";
 import { SiteMiniMap } from "./SiteMiniMap";
 
 interface HomeScreenProps {
   config: PublicConfig;
+  token: string;
   workerName: string;
   worker: Worker | null;
   connectionStatus: MobileConnectionStatus;
   queue: OfflineQueueSnapshot;
   batteryPct: number | null;
+  sensorStatus: MotionSensorStatus;
+  onEnableSensors: () => void;
+  onSelfReportPpe: (helmetOn: boolean, vestOn: boolean) => void;
+  onScanCompleted: (passed: boolean) => void;
   onTapMap: (x: number, z: number) => void;
 }
 
 export function HomeScreen({
   config,
+  token,
   workerName,
   worker,
   connectionStatus,
   queue,
   batteryPct,
+  sensorStatus,
+  onEnableSensors,
+  onSelfReportPpe,
+  onScanCompleted,
   onTapMap,
 }: HomeScreenProps) {
+  const batteryLow =
+    batteryPct !== null && batteryPct <= config.mobile.battery.low_pct;
   const zoneName = worker?.zone_id
     ? config.site.zones.find((z) => z.id === worker.zone_id)?.name ?? worker.zone_id
     : "Outside danger zones";
@@ -86,11 +101,38 @@ export function HomeScreen({
             <span>{worker?.sensors.vest_on ? "Vest on" : "No vest"}</span>
           </div>
           <div className="flex items-center gap-1.5 rounded-control border border-border-subtle bg-surface-2 px-2.5 py-2">
-            <Battery className="h-4 w-4 text-accent" />
+            <Battery className={`h-4 w-4 ${batteryLow ? "text-amber-400" : "text-accent"}`} />
             <span>{batteryPct !== null ? `${batteryPct}%` : "n/a"}</span>
           </div>
         </div>
+
+        <div className="mt-2 flex items-center justify-between gap-2 rounded-control border border-border-subtle bg-surface-2 px-3 py-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 text-text-secondary">
+            <Activity
+              className={`h-4 w-4 ${
+                sensorStatus === "active" ? "text-emerald-400" : "text-amber-400"
+              }`}
+            />
+            <span>
+              {sensorStatus === "active"
+                ? "Fall detection active"
+                : `Fall sensor: ${sensorStatus.replace("_", " ")}`}
+            </span>
+          </span>
+          {sensorStatus === "needs_permission" && (
+            <Button variant="primary" size="sm" onClick={onEnableSensors}>
+              Enable sensors
+            </Button>
+          )}
+        </div>
       </Panel>
+
+      <PpeCheckCard
+        config={config}
+        token={token}
+        onSelfReport={onSelfReportPpe}
+        onScanCompleted={onScanCompleted}
+      />
 
       <Panel>
         <div className="mb-2 flex items-center justify-between text-xs">
