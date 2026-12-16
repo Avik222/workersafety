@@ -122,7 +122,7 @@ mobile:
   virtual_adapter_keywords: ["wsl", "vethernet", "virtualbox", "vmware", "hyper-v", "vbox", "docker", "tailscale", "wireguard", "openvpn", "nordlynx", "zerotier", "hamachi", "loopback", "pseudo"]
   max_events_per_min: 60
   battery: {low_pct: 20, critical_pct: 10}
-  fall: {free_fall_g: 0.4, impact_g: 2.5, free_fall_min_ms: 80, impact_window_ms: 500, stillness_ms: 1500, stillness_max_g_dev: 0.15, confirm_countdown_s: 10}
+  fall: {free_fall_g: 0.4, impact_g: 2.5, free_fall_min_ms: 80, impact_window_ms: 500, stillness_ms: 1500, stillness_max_g_dev: 0.15, confirm_countdown_s: 0}
   sos: {hold_ms: 1500, cancel_window_s: 5}
   alerts:
     vibration_patterns:
