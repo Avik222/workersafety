@@ -153,6 +153,10 @@ Follow the 5-minute live walkthrough in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.m
 - **Phone app**:
   - Added English, Hindi, and Kannada translations (`frontend/src/worker/i18n.ts`), PWA manifest (`manifest.webmanifest`), and updated `worker.html` theme color to graphite dark.
 
+- **New functions & final QA**:
+  - Added incident detail panel (timeline, assignee, note, status) and shift report export (CSV + Print/PDF) in `IncidentsView.tsx`.
+  - Ran full QA suite (`ruff`, `tsc --noEmit`, `vite build`, `vitest`, `pytest`).
+
 ## Licences
 
 - **Ultralytics (YOLOv8)**: AGPL-3.0 (used here for academic demonstration).

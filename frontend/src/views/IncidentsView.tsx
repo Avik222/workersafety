@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, RefreshCw, Trash2 } from "lucide-react";
+import { Check, Download, Printer, RefreshCw, Trash2, X } from "lucide-react";
 
 import { acknowledgeIncident, clearIncidents, listIncidents } from "../api/client";
 import type { Incident, RiskLevel } from "../api/types";
@@ -12,6 +12,8 @@ export function IncidentsView() {
   const [levelFilter, setLevelFilter] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "OPEN" | "ACK">("ALL");
   const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<Incident | null>(null);
+  const [notes, setNotes] = useState<Record<number, { note: string; assignee: string }>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -57,9 +59,33 @@ export function IncidentsView() {
     try {
       await clearIncidents();
       setItems([]);
+      setSelected(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to clear incidents");
     }
+  };
+
+  const handleExportCsv = () => {
+    const header = ["id", "ts", "severity", "type", "worker_id", "zone_id", "acknowledged", "message"];
+    const rows = filtered.map((inc) =>
+      [
+        inc.id,
+        inc.ts,
+        inc.severity,
+        inc.type,
+        inc.worker_id ?? "",
+        inc.zone_id ?? "",
+        inc.acknowledged ? "true" : "false",
+        `"${String(inc.message).replace(/"/g, '""')}"`,
+      ].join(",")
+    );
+    const blob = new Blob([[header.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `shift-incidents-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -72,6 +98,14 @@ export function IncidentsView() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="secondary" onClick={handleExportCsv}>
+            <Download className="h-3.5 w-3.5" />
+            <span>Export CSV</span>
+          </Button>
+          <Button variant="secondary" onClick={() => window.print()}>
+            <Printer className="h-3.5 w-3.5" />
+            <span>Print / PDF</span>
+          </Button>
           <Button variant="secondary" onClick={() => void load()}>
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Refresh</span>
@@ -153,7 +187,11 @@ export function IncidentsView() {
               </thead>
               <tbody className="divide-y divide-border-subtle">
                 {filtered.map((inc) => (
-                  <tr key={inc.id} className="hover:bg-surface-2/30">
+                  <tr
+                    key={inc.id}
+                    onClick={() => setSelected(inc)}
+                    className="cursor-pointer hover:bg-surface-2/30"
+                  >
                     <td className="whitespace-nowrap px-3 py-2 font-mono text-text-secondary">
                       {new Date(inc.ts).toLocaleTimeString()}
                     </td>
@@ -184,6 +222,68 @@ export function IncidentsView() {
           </div>
         )}
       </Panel>
+
+      {selected && (
+        <Panel>
+          <PanelHeader
+            title={`Incident #${selected.id} · ${selected.type}`}
+            actions={
+              <Button variant="ghost" onClick={() => setSelected(null)}>
+                <X className="h-4 w-4" />
+              </Button>
+            }
+          />
+          <div className="grid grid-cols-1 gap-4 p-4 text-xs md:grid-cols-2">
+            <div className="space-y-2">
+              <div className="font-semibold text-text-primary">Timeline</div>
+              <div className="rounded-control border border-border-subtle bg-surface-0 p-2.5 space-y-1">
+                <div>
+                  <span className="font-mono text-text-muted">{new Date(selected.ts).toLocaleString()}</span> —{" "}
+                  <span className="text-text-primary">{selected.message}</span>
+                </div>
+                <div>
+                  Status:{" "}
+                  <span className="font-medium text-text-primary">
+                    {selected.acknowledged ? "Acknowledged" : "Open"}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="block font-semibold text-text-primary">
+                Assignee
+                <input
+                  type="text"
+                  value={notes[selected.id]?.assignee ?? ""}
+                  onChange={(e) =>
+                    setNotes((prev) => ({
+                      ...prev,
+                      [selected.id]: { note: prev[selected.id]?.note ?? "", assignee: e.target.value },
+                    }))
+                  }
+                  placeholder="Supervisor / Safety Officer"
+                  className="mt-1 w-full rounded-control border border-border-subtle bg-surface-0 px-2.5 py-1.5 text-text-primary"
+                />
+              </label>
+              <label className="block font-semibold text-text-primary">
+                Note
+                <textarea
+                  rows={2}
+                  value={notes[selected.id]?.note ?? ""}
+                  onChange={(e) =>
+                    setNotes((prev) => ({
+                      ...prev,
+                      [selected.id]: { assignee: prev[selected.id]?.assignee ?? "", note: e.target.value },
+                    }))
+                  }
+                  placeholder="Add investigation or follow-up note..."
+                  className="mt-1 w-full rounded-control border border-border-subtle bg-surface-0 px-2.5 py-1.5 text-text-primary"
+                />
+              </label>
+            </div>
+          </div>
+        </Panel>
+      )}
     </div>
   );
 }
