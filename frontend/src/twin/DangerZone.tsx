@@ -2,12 +2,12 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-import type { PublicZoneConfig, RiskThresholds, ZoneState } from "../api/types";
+import type { PublicConfig, PublicZoneConfig, ZoneState } from "../api/types";
 
 interface DangerZoneProps {
   zoneConfig: PublicZoneConfig;
   zoneState?: ZoneState;
-  thresholds?: RiskThresholds;
+  thresholds?: PublicConfig["risk"]["thresholds"];
 }
 
 export function DangerZone({ zoneConfig, zoneState, thresholds }: DangerZoneProps) {
