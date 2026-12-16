@@ -321,7 +321,7 @@ export function WorkerApp() {
   const lastNotifiedBroadcastRef = useRef<string | null>(null);
   useEffect(() => {
     const first = broadcasts.find(
-      (b) => !b.acknowledged_by.includes(session?.workerId ?? "")
+      (b) => !b.acked_by.includes(session?.workerId ?? "")
     );
     if (!first || lastNotifiedBroadcastRef.current === first.id) return;
     lastNotifiedBroadcastRef.current = first.id;
