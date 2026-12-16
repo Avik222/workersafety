@@ -49,7 +49,7 @@ $TunnelLog = Join-Path $env:TEMP "worker_safety_cloudflared.log"
 if ($Cloudflared) {
     if (Test-Path $TunnelLog) { Remove-Item $TunnelLog -Force }
     Write-Host "Starting Cloudflare quick tunnel..."
-    $TunnelProc = Start-Process -FilePath $Cloudflared -ArgumentList "tunnel", "--url", "http://localhost:$Port", "--logfile", $TunnelLog -NoNewWindow -PassThru
+    $TunnelProc = Start-Process -FilePath $Cloudflared -ArgumentList "tunnel", "--protocol", "http2", "--url", "http://localhost:$Port", "--logfile", $TunnelLog -NoNewWindow -PassThru
     $Deadline = (Get-Date).AddSeconds(15)
     $TunnelUrl = ""
     while ((Get-Date) -lt $Deadline) {
