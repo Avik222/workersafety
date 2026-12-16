@@ -94,10 +94,36 @@ export function Crane({ crane }: CraneProps) {
           <meshStandardMaterial color="#f59e0b" roughness={0.5} />
         </mesh>
 
-        <mesh position={[trolleyX, 0.4, 0]} castShadow>
-          <boxGeometry args={[0.8, 0.35, 0.8]} />
-          <meshStandardMaterial color="#f59e0b" />
+        <mesh position={[0, 3.25, 0]}>
+          <sphereGeometry args={[0.18, 10, 10]} />
+          <meshStandardMaterial
+            ref={beaconRef}
+            color="#f59e0b"
+            emissive="#f59e0b"
+            emissiveIntensity={1.0}
+          />
         </mesh>
+
+        <group ref={trolleyRef} position={[trolleyX, 0.4, 0]}>
+          <mesh castShadow>
+            <boxGeometry args={[0.8, 0.3, 0.7]} />
+            <meshStandardMaterial color="#f59e0b" />
+          </mesh>
+          <group ref={loadRef} position={[0, -0.15, 0]}>
+            <mesh position={[0, -2.6, 0]}>
+              <cylinderGeometry args={[0.04, 0.04, 5.2, 6]} />
+              <meshStandardMaterial color="#334155" metalness={0.6} />
+            </mesh>
+            <mesh position={[0, -5.3, 0]} castShadow>
+              <cylinderGeometry args={[0.18, 0.12, 0.35, 8]} />
+              <meshStandardMaterial color="#f59e0b" metalness={0.4} />
+            </mesh>
+            <mesh position={[0, -5.8, 0]} castShadow>
+              <boxGeometry args={[1.6, 0.45, 0.9]} />
+              <meshStandardMaterial color="#94a3b8" metalness={0.5} roughness={0.4} />
+            </mesh>
+          </group>
+        </group>
 
         <mesh position={[trolleyX, -2.5, 0]}>
           <cylinderGeometry args={[0.04, 0.04, 5.5, 6]} />

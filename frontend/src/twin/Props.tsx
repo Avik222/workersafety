@@ -32,15 +32,20 @@ export function Props({ scene, bounds }: PropsItems) {
           );
         }
         return (
-          <mesh
-            key={idx}
-            position={[stack.center.x, sy / 2, stack.center.z]}
-            castShadow
-            receiveShadow
-          >
-            <boxGeometry args={[sx, sy, sz]} />
-            <meshStandardMaterial color="#d97706" roughness={0.8} />
-          </mesh>
+          <group key={idx} position={[stack.center.x, 0, stack.center.z]}>
+            <mesh position={[0, 0.1, 0]} castShadow receiveShadow>
+              <boxGeometry args={[sx, 0.2, sz]} />
+              <meshStandardMaterial color="#78350f" roughness={0.9} />
+            </mesh>
+            <mesh position={[-sx * 0.22, 0.55, 0]} castShadow receiveShadow>
+              <boxGeometry args={[sx * 0.42, 0.7, sz * 0.82]} />
+              <meshStandardMaterial color="#d97706" roughness={0.75} />
+            </mesh>
+            <mesh position={[sx * 0.24, 0.48, 0]} castShadow receiveShadow>
+              <boxGeometry args={[sx * 0.4, 0.56, sz * 0.78]} />
+              <meshStandardMaterial color="#b45309" roughness={0.75} />
+            </mesh>
+          </group>
         );
       })}
 
@@ -81,32 +86,71 @@ export function Props({ scene, bounds }: PropsItems) {
       </group>
 
       <group position={[-18, 0, -14]} rotation={[0, 0.5, 0]}>
-        <mesh position={[0, 0.35, 0]} castShadow>
-          <boxGeometry args={[2.8, 0.5, 2.0]} />
-          <meshStandardMaterial color="#1f2937" roughness={0.8} />
+        {[-0.85, 0.85].map((tz, i) => (
+          <mesh
+            key={`track-${i}`}
+            position={[0, 0.32, tz]}
+            rotation={[Math.PI / 2, 0, 0]}
+            castShadow
+          >
+            <capsuleGeometry args={[0.28, 2.2, 4, 8]} />
+            <meshStandardMaterial color="#1f2937" roughness={0.85} />
+          </mesh>
+        ))}
+        <mesh position={[-0.2, 1.05, 0]} castShadow>
+          <boxGeometry args={[1.9, 0.95, 1.5]} />
+          <meshStandardMaterial color="#f59e0b" roughness={0.45} />
         </mesh>
-        <mesh position={[0, 1.1, 0]} castShadow>
-          <boxGeometry args={[1.8, 1.1, 1.6]} />
-          <meshStandardMaterial color="#f59e0b" roughness={0.5} />
+        <mesh position={[0.45, 1.25, 0.42]} castShadow>
+          <boxGeometry args={[0.75, 0.75, 0.55]} />
+          <meshStandardMaterial color="#38bdf8" roughness={0.2} metalness={0.3} />
         </mesh>
-        <mesh position={[1.3, 1.6, 0]} rotation={[0, 0, 0.45]} castShadow>
-          <boxGeometry args={[2.2, 0.35, 0.35]} />
+        <mesh position={[1.35, 1.55, 0]} rotation={[0, 0, 0.55]} castShadow>
+          <boxGeometry args={[2.1, 0.28, 0.28]} />
           <meshStandardMaterial color="#d97706" roughness={0.5} />
+        </mesh>
+        <mesh position={[2.3, 1.25, 0]} rotation={[0, 0, -0.75]} castShadow>
+          <boxGeometry args={[1.5, 0.22, 0.22]} />
+          <meshStandardMaterial color="#d97706" roughness={0.5} />
+        </mesh>
+        <mesh position={[2.65, 0.52, 0]} rotation={[0, 0, 0.4]} castShadow>
+          <cylinderGeometry args={[0.28, 0.36, 0.6, 8]} />
+          <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.5} />
         </mesh>
       </group>
 
       <group position={[10, 0, 20]} rotation={[0, -0.35, 0]}>
-        <mesh position={[0, 0.6, 0]} castShadow>
-          <boxGeometry args={[4.2, 0.9, 2.0]} />
-          <meshStandardMaterial color="#475569" roughness={0.7} />
+        {[
+          [-1.3, -0.95],
+          [-1.3, 0.95],
+          [1.3, -0.95],
+          [1.3, 0.95],
+        ].map(([wx, wz], i) => (
+          <mesh
+            key={`wheel-${i}`}
+            position={[wx, 0.45, wz]}
+            rotation={[Math.PI / 2, 0, 0]}
+            castShadow
+          >
+            <cylinderGeometry args={[0.45, 0.45, 0.35, 12]} />
+            <meshStandardMaterial color="#18181b" roughness={0.85} />
+          </mesh>
+        ))}
+        <mesh position={[0, 0.72, 0]} castShadow>
+          <boxGeometry args={[4.2, 0.35, 1.8]} />
+          <meshStandardMaterial color="#334155" roughness={0.7} />
         </mesh>
-        <mesh position={[1.4, 1.3, 0]} castShadow>
-          <boxGeometry args={[1.3, 1.1, 1.8]} />
-          <meshStandardMaterial color="#f8fafc" roughness={0.5} />
+        <mesh position={[1.45, 1.35, 0]} castShadow>
+          <boxGeometry args={[1.2, 1.0, 1.7]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.45} />
         </mesh>
-        <mesh position={[-0.7, 1.35, 0]} castShadow>
-          <boxGeometry args={[2.5, 0.9, 1.9]} />
-          <meshStandardMaterial color="#d97706" roughness={0.6} />
+        <mesh position={[2.06, 1.48, 0]}>
+          <boxGeometry args={[0.04, 0.55, 1.4]} />
+          <meshStandardMaterial color="#38bdf8" roughness={0.2} metalness={0.3} />
+        </mesh>
+        <mesh position={[-0.75, 1.35, 0]} castShadow>
+          <boxGeometry args={[2.6, 0.95, 1.85]} />
+          <meshStandardMaterial color="#d97706" roughness={0.55} />
         </mesh>
       </group>
 
