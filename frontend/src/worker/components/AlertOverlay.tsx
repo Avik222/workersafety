@@ -72,7 +72,7 @@ export function AlertOverlay({
         <div className="mt-6 flex w-full max-w-xs flex-col gap-3">
           <Button
             variant="primary"
-            className="min-h-[52px] w-full justify-center bg-white text-slate-950 hover:bg-slate-200"
+            className="min-h-[52px] w-full justify-center bg-white !text-slate-950 hover:bg-slate-200"
             onClick={() => onAcknowledge(item)}
           >
             <Check className="h-5 w-5" />

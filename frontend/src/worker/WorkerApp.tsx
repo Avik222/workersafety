@@ -10,7 +10,6 @@ import {
 } from "./api/client";
 import { useMobileSocket } from "./api/useMobileSocket";
 import { AlertOverlay, type ActiveOverlayItem } from "./components/AlertOverlay";
-import { audioManager } from "../lib/audioManager";
 import { FallOverlay } from "./components/FallOverlay";
 import { SosButton, SosOverlay } from "./components/SosOverlay";
 import { createInitialFallFlowState, fallFlowReducer } from "./fallFlow";
@@ -356,21 +355,6 @@ export function WorkerApp() {
       !b.acks.includes(session.workerId) &&
       !dismissedIds.has(`b:${b.id}`)
   );
-  const lastNotifiedBroadcastRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!pendingBroadcast || lastNotifiedBroadcastRef.current === pendingBroadcast.id) {
-      return;
-    }
-    lastNotifiedBroadcastRef.current = pendingBroadcast.id;
-    audioManager.playCategory("broadcast", [200, 100, 200]);
-    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-      try {
-        new Notification("Supervisor Broadcast", { body: pendingBroadcast.message });
-      } catch {
-      }
-    }
-  }, [pendingBroadcast]);
-
   if (pendingBroadcast) {
     overlayItem = {
       id: pendingBroadcast.id,
