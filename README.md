@@ -139,6 +139,10 @@ Follow the 5-minute live walkthrough in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.m
   - Downloaded 21 CC0 `.wav` sounds from Kenney (`51 UI sound effects`, OpenGameArt) into `frontend/public/sounds/` with `CREDITS.md`.
   - Added `frontend/src/lib/audioManager.ts` with preloading, tap-to-unlock, soft fade, non-overlapping playback, critical repeat-until-acknowledged, volume slider, mute, and vibration.
 
+- **3D workers**:
+  - Replaced capsule-and-sphere workers with articulated humanoid construction workers (`WorkerAvatar.tsx`) featuring smooth idle, walk, fall, and SOS arm-raise animations, facing direction of travel, separate toggleable helmet and vest meshes with per-worker colours, amber selection ring, and head risk marker.
+  - Added `frontend/public/models/CREDITS.md` (Quaternius Universal Base Characters, CC0 1.0 Universal).
+
 ## Licences
 
 - **Ultralytics (YOLOv8)**: AGPL-3.0 (used here for academic demonstration).
