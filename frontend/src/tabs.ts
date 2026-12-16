@@ -1,4 +1,4 @@
-export type TabId = "twin" | "scanner" | "analytics" | "styleguide" | "sounds";
+export type TabId = "twin" | "scanner" | "incidents" | "analytics" | "styleguide" | "sounds";
 
 export interface TabDefinition {
   id: TabId;
@@ -7,9 +7,10 @@ export interface TabDefinition {
 }
 
 export const TABS: TabDefinition[] = [
-  { id: "twin", label: "Digital Twin", hash: "#twin" },
-  { id: "scanner", label: "Vision Scanner", hash: "#scanner" },
-  { id: "analytics", label: "Analytics & Architecture", hash: "#analytics" },
+  { id: "twin", label: "Live Site", hash: "#twin" },
+  { id: "scanner", label: "Scanner", hash: "#scanner" },
+  { id: "incidents", label: "Incidents", hash: "#incidents" },
+  { id: "analytics", label: "Reports", hash: "#analytics" },
 ];
 
 export function parseTabFromHash(hash: string): TabId {

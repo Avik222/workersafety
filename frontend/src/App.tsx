@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { Activity, BarChart3, Box, Camera, ShieldAlert, Smartphone } from "lucide-react";
+import { BarChart3, Box, Camera, ListChecks, ShieldAlert, Smartphone, Volume2, VolumeX } from "lucide-react";
 
 import { getHealth } from "./api/client";
 import type { Health } from "./api/types";
 import { ConnectPhoneModal } from "./components/ConnectPhoneModal";
+import { audioManager } from "./lib/audioManager";
 import { TABS, parseTabFromHash, tabToHash, type TabId } from "./tabs";
 import { Badge } from "./ui";
 import { AnalyticsView } from "./views/AnalyticsView";
+import { IncidentsView } from "./views/IncidentsView";
 import { ScannerView } from "./views/ScannerView";
 import { SoundsView } from "./views/SoundsView";
 import { StyleguideView } from "./views/StyleguideView";
@@ -17,6 +19,7 @@ const HEALTH_POLL_INTERVAL_MS = 5000;
 function TabIcon({ tabId }: { tabId: TabId }) {
   if (tabId === "twin") return <Box className="h-4 w-4 shrink-0" />;
   if (tabId === "scanner") return <Camera className="h-4 w-4 shrink-0" />;
+  if (tabId === "incidents") return <ListChecks className="h-4 w-4 shrink-0" />;
   return <BarChart3 className="h-4 w-4 shrink-0" />;
 }
 
@@ -25,6 +28,7 @@ export function App() {
     parseTabFromHash(window.location.hash)
   );
   const [connectPhoneOpen, setConnectPhoneOpen] = useState(false);
+  const [muted, setMuted] = useState(() => audioManager.isMuted());
   const [health, setHealth] = useState<Health | null>(null);
   const [online, setOnline] = useState<boolean>(false);
 
@@ -148,23 +152,31 @@ export function App() {
             <button
               type="button"
               onClick={() => setConnectPhoneOpen(true)}
-              className="touch-target flex items-center gap-1.5 rounded-control border border-cyan-500/50 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+              className="touch-target flex items-center gap-1.5 rounded-control border border-accent/50 bg-accent/15 px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent/25"
             >
               <Smartphone className="h-3.5 w-3.5" />
               <span>Connect phone</span>
             </button>
-            <div className="hidden lg:block shrink-0">
-            <Badge
-              data-testid="backend-status-chip"
-              variant="status"
-              tone={online ? "ok" : "error"}
-              title={statusText}
-              className="px-3 py-1.5 rounded-full"
+            <button
+              type="button"
+              onClick={() => {
+                const next = !muted;
+                setMuted(next);
+                audioManager.setMuted(next);
+              }}
+              aria-label={muted ? "Unmute alerts" : "Mute alerts"}
+              title={muted ? "Unmute alerts" : "Mute alerts"}
+              className="touch-target flex items-center justify-center rounded-control border border-border-subtle bg-surface-2 px-2.5 py-1.5 text-xs text-text-secondary hover:text-text-primary"
             >
-              <Activity className="h-3.5 w-3.5" />
-              <span>{statusText}</span>
-            </Badge>
-          </div>
+              {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+            </button>
+            <span
+              data-testid="backend-status-chip"
+              title={statusText}
+              className={`inline-block h-2.5 w-2.5 rounded-full ${
+                online ? "bg-level-low" : "bg-level-critical"
+              }`}
+            />
           </div>
         </div>
       </header>
@@ -175,6 +187,8 @@ export function App() {
           <TwinView />
         ) : activeTab === "scanner" ? (
           <ScannerView />
+        ) : activeTab === "incidents" ? (
+          <IncidentsView />
         ) : activeTab === "styleguide" ? (
           <StyleguideView />
         ) : activeTab === "sounds" ? (

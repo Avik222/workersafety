@@ -42,10 +42,10 @@ export function StyleguideView() {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-text-primary">Risk Levels (always with text label)</h2>
         <div className="flex flex-wrap gap-2">
-          <Badge tone="low">LOW · Safe</Badge>
-          <Badge tone="moderate">MODERATE · Caution</Badge>
-          <Badge tone="high">HIGH · Action Needed</Badge>
-          <Badge tone="critical">CRITICAL · Immediate</Badge>
+          <Badge variant="level" level="LOW">LOW · Safe</Badge>
+          <Badge variant="level" level="MODERATE">MODERATE · Caution</Badge>
+          <Badge variant="level" level="HIGH">HIGH · Action Needed</Badge>
+          <Badge variant="level" level="CRITICAL">CRITICAL · Immediate</Badge>
         </div>
       </section>
 
@@ -71,7 +71,9 @@ export function StyleguideView() {
             <Field label="Threshold">
               <Slider min={0} max={100} value={sliderVal} onChange={(e) => setSliderVal(Number(e.target.value))} />
             </Field>
-            <Toggle checked={toggled} onChange={setToggled} label="Enable audio alerts" />
+            <Toggle pressed={toggled} onToggle={() => setToggled((v) => !v)}>
+              Enable audio alerts
+            </Toggle>
             <Skeleton className="h-6 w-48" />
             <EmptyState title="No incidents" description="All workers are currently within safe thresholds." />
           </div>
