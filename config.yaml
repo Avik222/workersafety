@@ -1,5 +1,6 @@
 app: {name: "Worker Safety & Risk Monitoring System", version: "1.0.0", seed: 42, api_prefix: "/api/v1", timezone: "Asia/Kolkata"}
-paths: {data_dir: data, models_dir: models, db_file: data/incidents.db}
+paths: {data_dir: data, models_dir: models, db_file: data/incidents.db, frontend_dist: frontend/dist}
+security: {require_supervisor_key: true, supervisor_key_header: "X-Supervisor-Key", supervisor_key_query: "key"}
 api: {host: "0.0.0.0", port: 8000, cors_origins: ["http://localhost:5173", "http://127.0.0.1:5173"], max_upload_mb: 10, ws_path: "/ws/stream"}
 simulation: {site_id: site01, tick_hz: 4, walk_speed_mps: 3.0, arrive_tolerance_m: 0.15, history_ticks: 240, telemetry_every_ticks: 4, mqtt_log_size: 200, jitter_enabled: true, jitter: {gas_ppm: 0.4, heat_c: 0.15, noise_db: 0.8, heart_rate_bpm: 1.5}, heart_rate_rest_bpm: 78}
 environment_defaults: {gas_ppm: 4, heat_c: 31, noise_db: 68}
@@ -107,8 +108,18 @@ mobile:
   enabled: true
   pin: "1234"
   token_ttl_s: 28800
+  pairing_token_ttl_s: 300
+  pairing_max_attempts: 5
+  pairing_window_s: 60
   telemetry_interval_s: 5
   stale_after_s: 15
+  ws_heartbeat_interval_s: 5
+  ws_reconnect_base_ms: 1000
+  ws_reconnect_max_ms: 30000
+  missed_alerts_max: 20
+  tunnel_url_env: "WORKER_SAFETY_TUNNEL_URL"
+  cloudflared_release_url: "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
+  virtual_adapter_keywords: ["wsl", "vethernet", "virtualbox", "vmware", "hyper-v", "vbox", "docker", "tailscale", "wireguard", "openvpn", "nordlynx", "zerotier", "hamachi", "loopback", "pseudo"]
   max_events_per_min: 60
   battery: {low_pct: 20, critical_pct: 10}
   fall: {free_fall_g: 0.4, impact_g: 2.5, free_fall_min_ms: 80, impact_window_ms: 500, stillness_ms: 1500, stillness_max_g_dev: 0.15, confirm_countdown_s: 10}

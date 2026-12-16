@@ -1,4 +1,7 @@
-.PHONY: setup api ui test lint fe-check train-ml smoke-api warmup-vision smoke-e2e all
+.PHONY: setup run api ui test lint fe-check train-ml smoke-api warmup-vision smoke-e2e all
+
+run:
+	powershell -ExecutionPolicy Bypass -File run.ps1
 
 setup:
 	python -m venv .venv

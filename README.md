@@ -124,6 +124,21 @@ Follow the 5-minute live walkthrough in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.m
 - **WebGL unavailable in browser**: Enable hardware/software WebGL in browser settings; the Digital Twin shows a fallback message while all REST, WebSocket, Analytics, and Vision features continue working.
 - **`opencv-python` vs `opencv-python-headless` conflict**: If `ultralytics` installs `opencv-python` and breaks `cv2`, run `.venv\Scripts\pip uninstall -y opencv-python` followed by `.venv\Scripts\pip install --force-reinstall --no-deps opencv-python-headless`.
 
+## Progress log
+
+- **Increment 1 (Easy phone connection)**:
+  - FastAPI serves built frontend (`index.html`, `worker.html`) on one port; added `run.ps1` and `make run` with Cloudflare quick tunnel (`cloudflared`) support.
+  - Filtered virtual adapters (WSL, VirtualBox, VPN) in `scripts/show_phone_url.py` and added LAN adapter selection + Windows Firewall command + HTTP sensor warning.
+  - Added startup supervisor key auth for API & WebSocket, single-use QR `pair_token` + 6-digit manual code + rate limiting.
+  - Added "Connect phone" modal with live pairing steps, countdown, auto-close, and "Test connection" diagnostics.
+  - Added phone permissions & test alert screen and missed-alert replay on WebSocket reconnect.
+
+- **Increment 2 (Design system and new sounds)**:
+  - Updated `frontend/src/index.css` with neutral graphite dark theme, warm light theme (`[data-theme="light"]`), amber accent, `2–4px` radii, thin dividers, minimal shadow, and self-hosted `IBM Plex Sans` & `IBM Plex Mono` (`tabular-nums`).
+  - Added `/#styleguide` (`StyleguideView.tsx`) and `/#sounds` (`SoundsView.tsx`).
+  - Downloaded 21 CC0 `.wav` sounds from Kenney (`51 UI sound effects`, OpenGameArt) into `frontend/public/sounds/` with `CREDITS.md`.
+  - Added `frontend/src/lib/audioManager.ts` with preloading, tap-to-unlock, soft fade, non-overlapping playback, critical repeat-until-acknowledged, volume slider, mute, and vibration.
+
 ## Licences
 
 - **Ultralytics (YOLOv8)**: AGPL-3.0 (used here for academic demonstration).

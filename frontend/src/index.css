@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --surface-0: #060b16;
-  --surface-1: #0f172a;
-  --surface-2: #162033;
-  --border-subtle: #243247;
-  --border-strong: #334155;
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --accent: #22d3ee;
-  --accent-strong: #0891b2;
+  --surface-0: #111214;
+  --surface-1: #181a1d;
+  --surface-2: #202327;
+  --border-subtle: #2b2f36;
+  --border-strong: #3b4049;
+  --text-primary: #f3f4f6;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
+  --accent: #f59e0b;
+  --accent-strong: #d97706;
   --level-low: #22c55e;
   --level-low-fg: #bbf7d0;
   --level-low-bg: rgba(6, 78, 59, 0.88);
@@ -25,18 +25,51 @@
   --level-critical: #ef4444;
   --level-critical-fg: #fee2e2;
   --level-critical-bg: rgba(127, 29, 29, 0.94);
-  --radius-panel: 0.75rem;
-  --radius-control: 0.5rem;
-  --shadow-panel: 0 10px 25px -10px rgba(2, 6, 23, 0.75);
+  --radius-panel: 4px;
+  --radius-control: 2px;
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme="light"] {
+  --surface-0: #f7f5f0;
+  --surface-1: #ffffff;
+  --surface-2: #efeae1;
+  --border-subtle: #e2dcd0;
+  --border-strong: #c8bfb0;
+  --text-primary: #18181b;
+  --text-secondary: #3f3f46;
+  --text-muted: #71717a;
+  --accent: #d97706;
+  --accent-strong: #b45309;
+  --level-low: #16a34a;
+  --level-low-fg: #14532d;
+  --level-low-bg: rgba(220, 252, 231, 0.95);
+  --level-moderate: #d97706;
+  --level-moderate-fg: #78350f;
+  --level-moderate-bg: rgba(254, 243, 199, 0.95);
+  --level-high: #ea580c;
+  --level-high-fg: #7c2d12;
+  --level-high-bg: rgba(255, 237, 213, 0.95);
+  --level-critical: #dc2626;
+  --level-critical-fg: #7f1d1d;
+  --level-critical-bg: rgba(254, 226, 226, 0.95);
+  --shadow-panel: 0 1px 2px rgba(24, 24, 27, 0.06);
 }
 
 html,
 body {
   background-color: var(--surface-0);
   color: var(--text-primary);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   overflow-x: hidden;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 *:focus-visible {

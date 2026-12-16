@@ -1,4 +1,5 @@
 import asyncio
+import secrets
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
@@ -10,9 +11,17 @@ ws_path = load_config()["api"]["ws_path"]
 
 
 @router.websocket(ws_path)
-async def stream_ws(websocket: WebSocket) -> None:
+async def stream_ws(websocket: WebSocket, key: str = "") -> None:
     runtime: SiteRuntime = websocket.app.state.runtime
     cfg = runtime.config
+    sec_cfg = cfg.get("security", {})
+    if sec_cfg.get("require_supervisor_key", True):
+        expected = getattr(websocket.app.state, "supervisor_key", "")
+        header_name = str(sec_cfg.get("supervisor_key_header", "X-Supervisor-Key"))
+        provided = key or websocket.headers.get(header_name, "")
+        if not expected or not secrets.compare_digest(provided, expected):
+            await websocket.close(code=4401)
+            return
     await websocket.accept()
     await websocket.send_json(
         {

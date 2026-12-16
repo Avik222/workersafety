@@ -1,4 +1,4 @@
-export type TabId = "twin" | "scanner" | "analytics";
+export type TabId = "twin" | "scanner" | "analytics" | "styleguide" | "sounds";
 
 export interface TabDefinition {
   id: TabId;
@@ -14,6 +14,8 @@ export const TABS: TabDefinition[] = [
 
 export function parseTabFromHash(hash: string): TabId {
   const normalized = hash.replace(/^#\/?/, "").trim().toLowerCase();
+  if (normalized === "styleguide") return "styleguide";
+  if (normalized === "sounds") return "sounds";
   const match = TABS.find((tab) => tab.id === normalized);
   return match ? match.id : "twin";
 }

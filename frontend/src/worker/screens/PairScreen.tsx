@@ -6,6 +6,7 @@ import { Badge, Button, Panel, PanelHeader } from "../../ui";
 import {
   getMobileWorkers,
   pairMobileWorker,
+  reportPairingStep,
   type MobileWorkerListItem,
 } from "../api/client";
 import { unlockWorkerAudio } from "../feedback";
@@ -20,6 +21,10 @@ export function PairScreen({ notice, onPaired }: PairScreenProps) {
   const [workers, setWorkers] = useState<MobileWorkerListItem[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
   const [pin, setPin] = useState<string>("");
+  const [pairToken] = useState<string>(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("pair_token") || "";
+  });
   const [deviceLabel, setDeviceLabel] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -27,6 +32,9 @@ export function PairScreen({ notice, onPaired }: PairScreenProps) {
 
   useEffect(() => {
     let active = true;
+    if (pairToken) {
+      void reportPairingStep({ token: pairToken, step: "phone_opened" });
+    }
     getMobileWorkers()
       .then((list) => {
         if (!active) {
@@ -54,15 +62,23 @@ export function PairScreen({ notice, onPaired }: PairScreenProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedId || !pin.trim()) {
-      setError("Select a worker and enter the PIN.");
+    if (!selectedId || (!pairToken && !pin.trim())) {
+      setError("Select a worker and enter the 6-digit code.");
       return;
     }
     setSubmitting(true);
     setError(null);
     unlockWorkerAudio();
+    if (pairToken || pin.trim()) {
+      void reportPairingStep({
+        token: pairToken,
+        code: pin.trim(),
+        step: "worker_chosen",
+        worker_id: selectedId,
+      });
+    }
     try {
-      const res = await pairMobileWorker(selectedId, pin.trim(), deviceLabel.trim());
+      const res = await pairMobileWorker(selectedId, pin.trim(), deviceLabel.trim(), pairToken);
       onPaired({
         token: res.token,
         expiresAt: res.expires_at,

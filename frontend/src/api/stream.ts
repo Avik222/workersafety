@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { API_BASE, getPublicConfig, getSiteState } from "./client";
+import { API_BASE, getPublicConfig, getSiteState, getSupervisorKey } from "./client";
 import type { Incident, MqttMessage, PublicConfig, SiteState } from "./types";
 
 export const WS_STREAM_PATH = "/ws/stream";
@@ -15,7 +15,9 @@ interface StreamFrame {
 export function wsUrlFromApiBase(apiBase: string): string {
   const base = apiBase.replace(/\/+$/, "");
   const wsBase = base.replace(/^http/i, "ws");
-  return `${wsBase}${WS_STREAM_PATH}`;
+  const key = getSupervisorKey();
+  const suffix = key ? `?key=${encodeURIComponent(key)}` : "";
+  return `${wsBase}${WS_STREAM_PATH}${suffix}`;
 }
 
 export function usePublicConfig(): {

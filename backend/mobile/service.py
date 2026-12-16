@@ -1,5 +1,5 @@
-import hmac
 import uuid
+from collections import deque
 from datetime import UTC, datetime
 from typing import Any
 
@@ -23,6 +23,7 @@ from backend.mobile.models import (
     PairResponse,
     PairWorkerInfo,
 )
+from backend.mobile.pairing import PairingManager
 from backend.mobile.sessions import SessionStore
 from backend.mobile.ws_hub import MobileWsHub
 from backend.vision.service import VisionService
@@ -50,6 +51,15 @@ class MobileService:
         self.broadcast_store = broadcast_store
         self.alert_engine = alert_engine
         self.ws_hub = ws_hub
+        mobile_cfg = config.get("mobile", {})
+        self.pairing_manager = PairingManager(
+            ttl_s=int(mobile_cfg.get("pairing_token_ttl_s", 300)),
+            max_attempts=int(mobile_cfg.get("pairing_max_attempts", 5)),
+            window_s=int(mobile_cfg.get("pairing_window_s", 60)),
+        )
+        self._recent_alerts: deque[tuple[str, dict[str, Any]]] = deque(
+            maxlen=int(mobile_cfg.get("missed_alerts_max", 20))
+        )
 
     def _find_worker(self, worker_id: str) -> Worker:
         state = self.simulator.snapshot()
@@ -74,6 +84,23 @@ class MobileService:
         self.bus.publish({"type": "mqtt", "data": alert_mqtt.model_dump(mode="json")})
         self.bus.publish({"type": "incident", "data": inc.model_dump(mode="json")})
 
+    def record_alert(self, worker_id: str, alert_data: dict[str, Any]) -> None:
+        self._recent_alerts.append((worker_id, alert_data))
+
+    def get_missed_alerts(self, worker_id: str, since_id: str | None) -> list[dict[str, Any]]:
+        if not since_id:
+            return []
+        missed: list[dict[str, Any]] = []
+        found = False
+        for w_id, alert in self._recent_alerts:
+            if w_id != worker_id:
+                continue
+            if found:
+                missed.append(alert)
+            elif alert.get("id") == since_id:
+                found = True
+        return missed
+
     def list_workers(self) -> list[MobileWorkerListItem]:
         state = self.simulator.snapshot()
         return [
@@ -86,12 +113,22 @@ class MobileService:
         ]
 
     def pair(self, req: PairRequest) -> PairResponse:
+        if not self.pairing_manager.check_rate_limit():
+            raise AppError(
+                "rate_limited",
+                "Too many pairing attempts. Please wait and try again.",
+                status=429,
+                details={},
+            )
         worker = self._find_worker(req.worker_id)
-        expected_pin = str(self.config["mobile"]["pin"])
-        if not hmac.compare_digest(req.pin, expected_pin):
+        if not self.pairing_manager.consume(
+            pair_token=req.pair_token,
+            code=req.code,
+            worker_id=worker.id,
+        ):
             raise AppError(
                 "unauthorized",
-                "Invalid PIN",
+                "Invalid or expired pairing token or code",
                 status=401,
                 details={"worker_id": req.worker_id},
             )

@@ -29,6 +29,7 @@ import { AlertsScreen } from "./screens/AlertsScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { MeScreen } from "./screens/MeScreen";
 import { PairScreen } from "./screens/PairScreen";
+import { PermissionsScreen } from "./screens/PermissionsScreen";
 import { ReportScreen, type SubmittedHazardReport } from "./screens/ReportScreen";
 import {
   clearSession,
@@ -46,6 +47,7 @@ export function WorkerApp() {
   const [configError, setConfigError] = useState<string | null>(null);
   const [session, setSession] = useState<WorkerSession | null>(() => loadSession());
   const [pairNotice, setPairNotice] = useState<string | null>(null);
+  const [needsPermissions, setNeedsPermissions] = useState<boolean>(false);
   const [tab, setTab] = useState<WorkerTab>("home");
 
   const [batteryPct, setBatteryPct] = useState<number | null>(null);
@@ -324,8 +326,18 @@ export function WorkerApp() {
           saveSession(next);
           setSession(next);
           setPairNotice(null);
+          setNeedsPermissions(true);
           setTab("home");
         }}
+      />
+    );
+  }
+
+  if (needsPermissions) {
+    return (
+      <PermissionsScreen
+        workerName={session.workerName}
+        onDone={() => setNeedsPermissions(false)}
       />
     );
   }

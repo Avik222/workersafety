@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
-import { Activity, BarChart3, Box, Camera, ShieldAlert } from "lucide-react";
+import { Activity, BarChart3, Box, Camera, ShieldAlert, Smartphone } from "lucide-react";
 
 import { getHealth } from "./api/client";
 import type { Health } from "./api/types";
+import { ConnectPhoneModal } from "./components/ConnectPhoneModal";
 import { TABS, parseTabFromHash, tabToHash, type TabId } from "./tabs";
 import { Badge } from "./ui";
 import { AnalyticsView } from "./views/AnalyticsView";
 import { ScannerView } from "./views/ScannerView";
+import { SoundsView } from "./views/SoundsView";
+import { StyleguideView } from "./views/StyleguideView";
 import { TwinView } from "./views/TwinView";
 
 const HEALTH_POLL_INTERVAL_MS = 5000;
@@ -21,6 +24,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<TabId>(() =>
     parseTabFromHash(window.location.hash)
   );
+  const [connectPhoneOpen, setConnectPhoneOpen] = useState(false);
   const [health, setHealth] = useState<Health | null>(null);
   const [online, setOnline] = useState<boolean>(false);
 
@@ -140,7 +144,16 @@ export function App() {
             })}
           </nav>
 
-          <div className="hidden lg:block shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setConnectPhoneOpen(true)}
+              className="touch-target flex items-center gap-1.5 rounded-control border border-cyan-500/50 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              <span>Connect phone</span>
+            </button>
+            <div className="hidden lg:block shrink-0">
             <Badge
               data-testid="backend-status-chip"
               variant="status"
@@ -152,14 +165,20 @@ export function App() {
               <span>{statusText}</span>
             </Badge>
           </div>
+          </div>
         </div>
       </header>
+      <ConnectPhoneModal open={connectPhoneOpen} onClose={() => setConnectPhoneOpen(false)} />
 
       <main className="flex-1 min-h-0 max-w-[1920px] w-full mx-auto px-3 py-3 sm:px-5 sm:py-4">
         {activeTab === "twin" ? (
           <TwinView />
         ) : activeTab === "scanner" ? (
           <ScannerView />
+        ) : activeTab === "styleguide" ? (
+          <StyleguideView />
+        ) : activeTab === "sounds" ? (
+          <SoundsView />
         ) : (
           <AnalyticsView />
         )}

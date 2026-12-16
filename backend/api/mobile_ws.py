@@ -9,7 +9,11 @@ router = APIRouter()
 
 
 @router.websocket("/mobile/ws")
-async def mobile_websocket(websocket: WebSocket, token: str = "") -> None:
+async def mobile_websocket(
+    websocket: WebSocket,
+    token: str = "",
+    last_alert_id: str = "",
+) -> None:
     runtime: SiteRuntime = websocket.app.state.runtime
     service = runtime.mobile_service
     session = service.session_store.verify(token)
@@ -21,14 +25,19 @@ async def mobile_websocket(websocket: WebSocket, token: str = "") -> None:
     loop = asyncio.get_running_loop()
     queue, wake = service.ws_hub.register(session.worker_id, session.jti, loop)
     service.session_store.touch_heartbeat(session.worker_id)
+    heartbeat_s = float(
+        service.config.get("mobile", {}).get("ws_heartbeat_interval_s", 5)
+    )
 
     try:
         await websocket.send_json(
             {"type": "welcome", "data": {"worker_id": session.worker_id}}
         )
+        for missed in service.get_missed_alerts(session.worker_id, last_alert_id):
+            await websocket.send_json({"type": "alert", "data": missed})
         while True:
             try:
-                await asyncio.wait_for(wake.wait(), timeout=5.0)
+                await asyncio.wait_for(wake.wait(), timeout=heartbeat_s)
                 wake.clear()
             except TimeoutError:
                 service.session_store.touch_heartbeat(session.worker_id)

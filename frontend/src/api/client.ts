@@ -73,10 +73,44 @@ export async function parseErrorResponse(response: Response): Promise<ApiError> 
   });
 }
 
+export function getSupervisorKey(): string {
+  if (typeof window === "undefined") {
+    return "";
+  }
+  const params = new URLSearchParams(window.location.search);
+  const fromUrl = params.get("key");
+  if (fromUrl) {
+    try {
+      window.sessionStorage.setItem("wsrms_supervisor_key", fromUrl);
+    } catch {
+    }
+    params.delete("key");
+    const nextSearch = params.toString();
+    const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+    window.history.replaceState({}, "", nextUrl);
+    return fromUrl;
+  }
+  try {
+    return window.sessionStorage.getItem("wsrms_supervisor_key") || "";
+  } catch {
+    return "";
+  }
+}
+
+function withSupervisorHeaders(init?: RequestInit): Headers {
+  const headers = new Headers(init?.headers);
+  const key = getSupervisorKey();
+  if (key && !headers.has("X-Supervisor-Key")) {
+    headers.set("X-Supervisor-Key", key);
+  }
+  return headers;
+}
+
 export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     method: "GET",
+    headers: withSupervisorHeaders(init),
   });
   if (!response.ok) {
     throw await parseErrorResponse(response);
@@ -91,7 +125,7 @@ export async function apiSend<T>(
   init?: RequestInit
 ): Promise<T> {
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
-  const headers = new Headers(init?.headers);
+  const headers = withSupervisorHeaders(init);
   if (body !== undefined && !isFormData && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
@@ -265,8 +299,19 @@ export function getAnalyticsArchitecture(): Promise<Architecture> {
   return apiGet<Architecture>("/analytics/architecture");
 }
 
-export function getMobilePairingInfo(): Promise<PairingInfo> {
-  return apiGet<PairingInfo>("/mobile/pairing-info");
+export function getMobilePairingInfo(url?: string, refresh?: boolean): Promise<PairingInfo> {
+  const qs = new URLSearchParams();
+  if (url) qs.set("url", url);
+  if (refresh) qs.set("refresh", "true");
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return apiGet<PairingInfo>(`/mobile/pairing-info${suffix}`);
+}
+
+export function testMobileConnection(): Promise<{
+  ok: boolean;
+  checks: Array<{ name: string; ok: boolean; detail: string; fix: string | null }>;
+}> {
+  return apiGet("/mobile/connection-test");
 }
 
 export function getMobileSessions(): Promise<MobileSessionInfo[]> {

@@ -101,8 +101,23 @@ export interface Worker {
   phone?: PhoneInfo | null;
 }
 
+export interface LanAdapter {
+  name: string;
+  ip: string;
+  url: string;
+}
+
 export interface PairingInfo {
   urls: string[];
+  tunnel_url?: string | null;
+  lan_adapters?: LanAdapter[];
+  selected_url: string;
+  pair_token: string;
+  manual_code: string;
+  expires_in_s: number;
+  step: "waiting" | "phone_opened" | "worker_chosen" | "connected";
+  step_worker_id?: string | null;
+  firewall_command: string;
   pin_required: boolean;
   qr_svg: string;
 }

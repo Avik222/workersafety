@@ -40,7 +40,9 @@ class PairDeviceInfo(BaseModel):
 
 class PairRequest(BaseModel):
     worker_id: str
-    pin: str
+    pin: str = ""
+    pair_token: str = ""
+    code: str = ""
     device: PairDeviceInfo = Field(default_factory=PairDeviceInfo)
 
 
@@ -141,7 +143,41 @@ class MobileSessionInfo(PhoneInfo):
     worker_id: str
 
 
+class LanAdapter(BaseModel):
+    name: str
+    ip: str
+    url: str
+
+
+class PairingStepUpdate(BaseModel):
+    token: str = ""
+    code: str = ""
+    step: Literal["phone_opened", "worker_chosen", "connected"]
+    worker_id: str | None = None
+
+
 class PairingInfoResponse(BaseModel):
     urls: list[str]
-    pin_required: bool = True
+    tunnel_url: str | None = None
+    lan_adapters: list[LanAdapter] = Field(default_factory=list)
+    selected_url: str
+    pair_token: str
+    manual_code: str
+    expires_in_s: int
+    step: Literal["waiting", "phone_opened", "worker_chosen", "connected"] = "waiting"
+    step_worker_id: str | None = None
+    firewall_command: str
+    pin_required: bool = False
     qr_svg: str
+
+
+class ConnectionCheckItem(BaseModel):
+    name: str
+    ok: bool
+    detail: str
+    fix: str | None = None
+
+
+class ConnectionTestResponse(BaseModel):
+    ok: bool
+    checks: list[ConnectionCheckItem]

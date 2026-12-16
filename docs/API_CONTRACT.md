@@ -434,3 +434,13 @@ Clients reconnect with backoff. If the socket cannot connect, the UI polls `GET 
 | 2026-12-02 | Increment 11: two-stage vision pipeline (`VisionStatus.pipeline`, `ScannedPerson.helmet_evidence`/`vest_evidence`, `Violation.evidence`, `ScanResult.timings`, `Benchmarks.vision_eval`, `PpeEvidence` enum) |
 | 2026-12-13 | Increment 13: async video analysis (`POST /vision/video`, `GET /vision/video/{job_id}`, `DELETE /vision/video/{job_id}`, `VideoResult`, `config/public` `vision.video` limits) |
 | 2026-12-13 | Increment 18: mobile pairing info (`GET /mobile/pairing-info` returning `urls`, `pin_required`, `qr_svg`) |
+
+
+### Increment 1: Easy Phone Connection & Supervisor Auth
+
+- **Supervisor Authentication**: All `/api/v1/*` endpoints and `/api/v1/ws/stream` (except `/api/v1/health`, `/api/v1/config/public`, and `/api/v1/mobile/*`) require the startup-generated supervisor key via `X-Supervisor-Key` header or `?key=` query parameter. Missing/invalid keys return `401 unauthorized` (or WebSocket close `4401`).
+- **Pairing (`POST /api/v1/mobile/pair`)**: Accepts `pair_token` (from QR) or `code` (6-digit manual fallback), single-use, short-lived (`config.mobile.pairing_token_ttl_s`), rate-limited (`429 rate_limited`).
+- **Pairing Step (`POST /api/v1/mobile/pairing-step`)**: Public endpoint for the phone to report `phone_opened`, `worker_chosen`, and `connected` steps.
+- **Pairing Info (`GET /api/v1/mobile/pairing-info`)**: Returns `tunnel_url`, `lan_adapters` (with adapter name, IP, URL), `selected_url`, `pair_token`, `manual_code`, `expires_in_s`, `step`, `step_worker_id`, `firewall_command`, and `qr_svg`.
+- **Connection Test (`GET /api/v1/mobile/connection-test`)**: Checks `server`, `tunnel`, `websocket`, and `phone` status, returning `{ok, checks: [{name, ok, detail, fix}]}`.
+- **Mobile WebSocket (`WS /api/v1/mobile/ws`)**: Accepts `last_alert_id` query parameter to replay missed alerts once on reconnect.

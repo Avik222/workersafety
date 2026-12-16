@@ -142,15 +142,19 @@ export async function getMobileWorkers(): Promise<MobileWorkerListItem[]> {
 
 export async function pairMobileWorker(
   workerId: string,
-  pin: string,
-  deviceLabel?: string
+  pinOrCode: string,
+  deviceLabel?: string,
+  pairToken = ""
 ): Promise<PairResponse> {
+  const isSixDigit = /^\d{6}$/.test(pinOrCode);
   const res = await fetch(`${WORKER_API_BASE}/mobile/pair`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       worker_id: workerId,
-      pin,
+      pin: isSixDigit || pairToken ? "" : pinOrCode,
+      pair_token: pairToken,
+      code: isSixDigit ? pinOrCode : "",
       device: {
         label: deviceLabel || undefined,
         user_agent: typeof navigator !== "undefined" ? navigator.userAgent : undefined,
@@ -158,6 +162,19 @@ export async function pairMobileWorker(
     }),
   });
   return parseJsonOrThrow<PairResponse>(res);
+}
+
+export async function reportPairingStep(payload: {
+  token?: string;
+  code?: string;
+  step: "phone_opened" | "worker_chosen" | "connected";
+  worker_id?: string;
+}): Promise<void> {
+  await fetch(`${WORKER_API_BASE}/mobile/pairing-step`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  }).catch(() => {});
 }
 
 export async function unpairMobileWorker(token: string): Promise<{ ok: boolean }> {
