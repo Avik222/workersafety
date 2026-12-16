@@ -355,6 +355,18 @@ export function WorkerApp() {
       !b.acks.includes(session.workerId) &&
       !dismissedIds.has(`b:${b.id}`)
   );
+  const lastNotifiedBroadcastRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!pendingBroadcast || lastNotifiedBroadcastRef.current === pendingBroadcast.id) return;
+    lastNotifiedBroadcastRef.current = pendingBroadcast.id;
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      try {
+        new Notification("Supervisor Broadcast", { body: pendingBroadcast.message });
+      } catch {
+      }
+    }
+  }, [pendingBroadcast]);
+
   if (pendingBroadcast) {
     overlayItem = {
       id: pendingBroadcast.id,
