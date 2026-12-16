@@ -54,19 +54,15 @@ npm install
 
 ## How to Run
 
-Start the backend and frontend in two separate terminals from the repository root:
+Run the entire system (backend, built frontend, ngrok HTTPS tunnel, and signed-in browser) with one command:
 
-```bash
-# Terminal 1 (Backend API on port 8000)
-make api
-# Or on Windows without make:
-.venv\Scripts\python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
-
-# Terminal 2 (Frontend dev server on port 5173)
-make ui
-# Or:
-cd frontend && npm run dev
+```powershell
+make run
+# or directly:
+powershell -ExecutionPolicy Bypass -File run.ps1
 ```
+
+If `ngrok` is installed and configured (`ngrok config add-authtoken <TOKEN>`), `make run` starts an HTTPS tunnel automatically so your phone can connect over mobile data with motion sensors and notifications enabled. Otherwise it falls back to LAN mode.
 
 ### Other Useful Commands
 

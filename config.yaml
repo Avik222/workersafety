@@ -118,7 +118,6 @@ mobile:
   ws_reconnect_max_ms: 30000
   missed_alerts_max: 20
   tunnel_url_env: "WORKER_SAFETY_TUNNEL_URL"
-  cloudflared_release_url: "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
   virtual_adapter_keywords: ["wsl", "vethernet", "virtualbox", "vmware", "hyper-v", "vbox", "docker", "tailscale", "wireguard", "openvpn", "nordlynx", "zerotier", "hamachi", "loopback", "pseudo"]
   max_events_per_min: 60
   battery: {low_pct: 20, critical_pct: 10}

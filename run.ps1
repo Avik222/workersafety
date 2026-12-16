@@ -24,15 +24,9 @@ try {
 }
 
 $Port = & $Python -c "from backend.common.config import load_config; print(load_config()['api']['port'])"
-$ReleaseUrl = & $Python -c "from backend.common.config import load_config; print(load_config()['mobile']['cloudflared_release_url'])"
 $TunnelEnvName = & $Python -c "from backend.common.config import load_config; print(load_config()['mobile']['tunnel_url_env'])"
 
 $Ngrok = (Get-Command ngrok -ErrorAction SilentlyContinue).Source
-$Cloudflared = (Get-Command cloudflared -ErrorAction SilentlyContinue).Source
-$LocalCloudflared = Join-Path $Root ".venv\Scripts\cloudflared.exe"
-if (-not $Cloudflared -and (Test-Path $LocalCloudflared)) {
-    $Cloudflared = $LocalCloudflared
-}
 
 $TunnelProc = $null
 $TunnelLog = Join-Path $env:TEMP "worker_safety_tunnel.log"
@@ -58,28 +52,8 @@ if ($Ngrok) {
     } else {
         Write-Host "ngrok did not return a URL within 15s; continuing in LAN mode."
     }
-} elseif ($Cloudflared) {
-    if (Test-Path $TunnelLog) { Remove-Item $TunnelLog -Force }
-    Write-Host "Starting Cloudflare quick tunnel..."
-    $TunnelProc = Start-Process -FilePath $Cloudflared -ArgumentList "tunnel", "--protocol", "http2", "--url", "http://127.0.0.1:$Port", "--logfile", $TunnelLog -NoNewWindow -PassThru
-    $Deadline = (Get-Date).AddSeconds(15)
-    $TunnelUrl = ""
-    while ((Get-Date) -lt $Deadline) {
-        if (Test-Path $TunnelLog) {
-            $Content = Get-Content $TunnelLog -Raw -ErrorAction SilentlyContinue
-            if ($Content -match "(https://[a-zA-Z0-9-]+\.trycloudflare\.com)") {
-                $TunnelUrl = $Matches[1]
-                break
-            }
-        }
-        Start-Sleep -Milliseconds 500
-    }
-    if ($TunnelUrl) {
-        Write-Host "Cloudflare Tunnel URL: $TunnelUrl"
-        [Environment]::SetEnvironmentVariable($TunnelEnvName, $TunnelUrl, "Process")
-    } else {
-        Write-Host "Cloudflare Tunnel did not return a URL within 15s; continuing in LAN mode."
-    }
+} else {
+    Write-Host "ngrok not found; continuing in LAN mode."
 }
 
 $SupervisorKey = & $Python -c "import secrets; print(secrets.token_urlsafe(24))"
