@@ -289,7 +289,6 @@ export function TwinView() {
             />
             <WorkerPanel config={config} worker={selectedWorker} />
             <PhonesPanel />
-            <BroadcastPanel config={config} />
           </aside>
 
           {canvasBlock}
