@@ -320,9 +320,7 @@ export function WorkerApp() {
 
   const lastNotifiedBroadcastRef = useRef<string | null>(null);
   useEffect(() => {
-    const first = broadcasts.find(
-      (b) => !b.acked_by.includes(session?.workerId ?? "")
-    );
+    const first = broadcasts[0];
     if (!first || lastNotifiedBroadcastRef.current === first.id) return;
     lastNotifiedBroadcastRef.current = first.id;
     if (typeof Notification !== "undefined" && Notification.permission === "granted") {
@@ -331,7 +329,7 @@ export function WorkerApp() {
       } catch {
       }
     }
-  }, [broadcasts, session?.workerId]);
+  }, [broadcasts]);
 
   if (!session) {
     return (
