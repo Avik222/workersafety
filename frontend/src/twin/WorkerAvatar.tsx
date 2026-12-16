@@ -112,7 +112,6 @@ export function WorkerAvatar({
   };
 
   const hasAlert = worker.sensors.sos_pressed || worker.sensors.fall_detected;
-  const fallen = worker.sensors.fall_detected;
 
   return (
     <>

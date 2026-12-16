@@ -79,6 +79,48 @@ export function Props({ scene, bounds }: PropsItems) {
           />
         </mesh>
       </group>
+
+      <group position={[-18, 0, -14]} rotation={[0, 0.5, 0]}>
+        <mesh position={[0, 0.35, 0]} castShadow>
+          <boxGeometry args={[2.8, 0.5, 2.0]} />
+          <meshStandardMaterial color="#1f2937" roughness={0.8} />
+        </mesh>
+        <mesh position={[0, 1.1, 0]} castShadow>
+          <boxGeometry args={[1.8, 1.1, 1.6]} />
+          <meshStandardMaterial color="#f59e0b" roughness={0.5} />
+        </mesh>
+        <mesh position={[1.3, 1.6, 0]} rotation={[0, 0, 0.45]} castShadow>
+          <boxGeometry args={[2.2, 0.35, 0.35]} />
+          <meshStandardMaterial color="#d97706" roughness={0.5} />
+        </mesh>
+      </group>
+
+      <group position={[10, 0, 20]} rotation={[0, -0.35, 0]}>
+        <mesh position={[0, 0.6, 0]} castShadow>
+          <boxGeometry args={[4.2, 0.9, 2.0]} />
+          <meshStandardMaterial color="#475569" roughness={0.7} />
+        </mesh>
+        <mesh position={[1.4, 1.3, 0]} castShadow>
+          <boxGeometry args={[1.3, 1.1, 1.8]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.5} />
+        </mesh>
+        <mesh position={[-0.7, 1.35, 0]} castShadow>
+          <boxGeometry args={[2.5, 0.9, 1.9]} />
+          <meshStandardMaterial color="#d97706" roughness={0.6} />
+        </mesh>
+      </group>
+
+      {[
+        [-10, 8],
+        [-8, 8],
+        [10, -4],
+        [12, -4],
+      ].map(([cx, cz], idx) => (
+        <mesh key={`cone-${idx}`} position={[cx, 0.35, cz]} castShadow>
+          <coneGeometry args={[0.22, 0.7, 10]} />
+          <meshStandardMaterial color="#f97316" roughness={0.6} />
+        </mesh>
+      ))}
     </group>
   );
 }

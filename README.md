@@ -143,6 +143,10 @@ Follow the 5-minute live walkthrough in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.m
   - Replaced capsule-and-sphere workers with articulated humanoid construction workers (`WorkerAvatar.tsx`) featuring smooth idle, walk, fall, and SOS arm-raise animations, facing direction of travel, separate toggleable helmet and vest meshes with per-worker colours, amber selection ring, and head risk marker.
   - Added `frontend/public/models/CREDITS.md` (Quaternius Universal Base Characters, CC0 1.0 Universal).
 
+- **3D crane, building, and site**:
+  - Enhanced `Crane.tsx` with animated trolley motion, swaying load, and pulsing warning beacon.
+  - Added excavator, dump truck, and safety cones to `Props.tsx`.
+
 ## Licences
 
 - **Ultralytics (YOLOv8)**: AGPL-3.0 (used here for academic demonstration).

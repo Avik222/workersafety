@@ -10,12 +10,26 @@ interface CraneProps {
 
 export function Crane({ crane }: CraneProps) {
   const jibGroupRef = useRef<THREE.Group>(null);
+  const trolleyRef = useRef<THREE.Group>(null);
+  const loadRef = useRef<THREE.Group>(null);
+  const beaconRef = useRef<THREE.MeshStandardMaterial>(null);
   const { base, mast_height, jib_length, counter_jib_length, rotation_speed_rad_s } =
     crane;
 
-  useFrame((_state, delta) => {
+  useFrame((state, delta) => {
     if (jibGroupRef.current) {
       jibGroupRef.current.rotation.y += rotation_speed_rad_s * delta;
+    }
+    const t = state.clock.elapsedTime;
+    if (trolleyRef.current) {
+      trolleyRef.current.position.x = jib_length * (0.55 + Math.sin(t * 0.25) * 0.2);
+    }
+    if (loadRef.current) {
+      loadRef.current.rotation.z = Math.sin(t * 1.4) * 0.06;
+      loadRef.current.rotation.x = Math.cos(t * 1.1) * 0.04;
+    }
+    if (beaconRef.current) {
+      beaconRef.current.emissiveIntensity = 0.4 + Math.abs(Math.sin(t * 3.5)) * 1.4;
     }
   });
 
