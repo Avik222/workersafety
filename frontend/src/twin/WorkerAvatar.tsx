@@ -98,6 +98,11 @@ export function WorkerAvatar({
       rightArmRef.current.rotation.z = -Math.PI * 0.85 + Math.sin(state.clock.elapsedTime * 6) * 0.2;
       rightArmRef.current.rotation.x = 0;
     }
+
+    if (bodyRef.current && !worker.sensors.fall_detected) {
+      const stumble = worker.sensors.heart_rate_bpm > 150 ? Math.sin(state.clock.elapsedTime * 7) * 0.08 : 0;
+      bodyRef.current.rotation.z = dampNumber(bodyRef.current.rotation.z, stumble, 10, delta);
+    }
   });
 
   const handlePointerDown = (event: ThreeEvent<PointerEvent>) => {
