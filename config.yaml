@@ -111,7 +111,7 @@ mobile:
   pairing_token_ttl_s: 300
   pairing_max_attempts: 5
   pairing_window_s: 60
-  telemetry_interval_s: 5
+  telemetry_interval_s: 1
   stale_after_s: 15
   ws_heartbeat_interval_s: 5
   ws_reconnect_base_ms: 1000
