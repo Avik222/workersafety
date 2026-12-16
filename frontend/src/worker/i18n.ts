@@ -1,0 +1,40 @@
+export type WorkerLang = "en" | "hi" | "kn";
+
+export const WORKER_TRANSLATIONS: Record<WorkerLang, Record<string, string>> = {
+  en: {
+    safe: "Safe",
+    caution: "Caution",
+    danger: "Danger",
+    status: "Status",
+    checkin: "Check-in",
+    report: "Report",
+    alerts: "Alerts",
+    holdSos: "Hold for SOS",
+    acknowledge: "Acknowledge",
+    offlineNotice: "Offline — actions queued locally",
+  },
+  hi: {
+    safe: "सुरक्षित",
+    caution: "सावधान",
+    danger: "खतरा",
+    status: "स्थिति",
+    checkin: "चेक-इन",
+    report: "रिपोर्ट",
+    alerts: "अलर्ट",
+    holdSos: "SOS के लिए दबाए रखें",
+    acknowledge: "पुष्टि करें",
+    offlineNotice: "ऑफ़लाइन — कार्य कतार में हैं",
+  },
+  kn: {
+    safe: "ಸುರಕ್ಷಿತ",
+    caution: "ಎಚ್ಚರಿಕೆ",
+    danger: "ಅಪಾಯ",
+    status: "ಸ್ಥಿತಿ",
+    checkin: "ಚೆಕ್-ಇನ್",
+    report: "ವರದಿ",
+    alerts: "ಎಚ್ಚರಿಕೆಗಳು",
+    holdSos: "SOS ಗಾಗಿ ಒತ್ತಿ ಹಿಡಿಯಿರಿ",
+    acknowledge: "ದೃಢೀಕರಿಸಿ",
+    offlineNotice: "ಆಫ್‌ಲೈನ್ — ಕ್ರಿಯೆಗಳು ಸರದಿಯಲ್ಲಿವೆ",
+  },
+};
