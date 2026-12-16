@@ -147,6 +147,9 @@ Follow the 5-minute live walkthrough in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.m
   - Enhanced `Crane.tsx` with animated trolley motion, swaying load, and pulsing warning beacon.
   - Added excavator, dump truck, and safety cones to `Props.tsx`.
 
+- **Hazard effects**:
+  - Updated `DangerZone.tsx` with live `gas_ppm` GPU particle cloud in the gas pit, `heat_c` thermal shimmer, `noise_db` expanding acoustic rings, breach-intensified decals, and `prefers-reduced-motion` support.
+
 ## Licences
 
 - **Ultralytics (YOLOv8)**: AGPL-3.0 (used here for academic demonstration).
