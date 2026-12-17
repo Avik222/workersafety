@@ -1,7 +1,8 @@
-import { Loader2, Play, Trash2, Upload, X } from "lucide-react";
+import { Film, Loader2, Play, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 
-import type { PublicConfig } from "../api/types";
+import { getDemoClipResult, getDemoClips } from "../api/client";
+import type { DemoClipSummary, PublicConfig, VideoResult } from "../api/types";
 import { useVideoJob } from "../hooks/useVideoJob";
 import { Button, Panel, PanelHeader, Slider, Toggle } from "../ui";
 import type { OverlayLayers } from "./overlays";
@@ -39,6 +40,9 @@ export function VideoModeSection({
 
   const [snapshotUrl, setSnapshotUrl] = useState<string | null>(null);
   const [snapshotEl, setSnapshotEl] = useState<HTMLImageElement | null>(null);
+  const [demoClips, setDemoClips] = useState<DemoClipSummary[]>([]);
+  const [demoResult, setDemoResult] = useState<VideoResult | null>(null);
+  const [demoZones, setDemoZones] = useState<PublicConfig["vision"] extends never ? never : import("../api/types").DrawnZone[]>([]);
 
   const [zoneState, dispatchZone] = useReducer(
     zoneDrawingReducer,
@@ -48,6 +52,31 @@ export function VideoModeSection({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { job, error: jobError, elapsedMs, isRunning, start, cancel, reset } = useVideoJob();
+
+  useEffect(() => {
+    getDemoClips()
+      .then(setDemoClips)
+      .catch(() => {});
+  }, []);
+
+  const handleLoadDemoClip = async (clipId: string) => {
+    try {
+      const data = await getDemoClipResult(clipId);
+      if (videoUrl && videoUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(videoUrl);
+      }
+      setUploadError(null);
+      setVideoFile(null);
+      setVideoUrl(`/demo_clips/${encodeURIComponent(clipId)}.mp4`);
+      setDemoZones(data.zones);
+      setDemoResult(data.result);
+      setCurrentTime(0);
+      setSnapshotUrl(null);
+      reset();
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Failed to load demo clip");
+    }
+  };
 
   useEffect(() => {
     return () => {
@@ -71,6 +100,8 @@ export function VideoModeSection({
     }
     setUploadError(null);
     setVideoFile(file);
+    setDemoResult(null);
+    setDemoZones([]);
     setVideoUrl(URL.createObjectURL(file));
     setVideoDuration(0);
     setCurrentTime(0);
@@ -102,6 +133,8 @@ export function VideoModeSection({
       URL.revokeObjectURL(videoUrl);
     }
     setVideoFile(null);
+    setDemoResult(null);
+    setDemoZones([]);
     setVideoUrl(null);
     setUploadError(null);
     setVideoDuration(0);
@@ -142,9 +175,32 @@ export function VideoModeSection({
       ? Math.round((job.progress.processed_frames / job.progress.total_frames) * 100)
       : 0;
 
+  const activeResult = demoResult ?? job?.result ?? null;
+  const activeZones = demoZones.length > 0 ? demoZones : zoneState.zones;
+
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <div className="space-y-3 lg:col-span-7">
+        {demoClips.length > 0 && (
+          <Panel>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1 font-semibold text-accent">
+                <Film className="h-3.5 w-3.5" />
+                <span>Sample Site Feeds:</span>
+              </span>
+              {demoClips.map((clip) => (
+                <Button
+                  key={clip.id}
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void handleLoadDemoClip(clip.id)}
+                >
+                  {clip.title} ({clip.unique_persons}p, {clip.violation_episodes}ep)
+                </Button>
+              ))}
+            </div>
+          </Panel>
+        )}
         <Panel>
           <PanelHeader title="Video Controls" />
           <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -354,8 +410,8 @@ export function VideoModeSection({
         ) : (
           <VideoPlayer
             videoUrl={videoUrl}
-            zones={zoneState.zones}
-            result={job?.result ?? null}
+            zones={activeZones}
+            result={activeResult}
             layers={layers}
             sampleFps={sampleFps}
             seekTarget={seekTarget}
@@ -373,10 +429,10 @@ export function VideoModeSection({
           />
         )}
 
-        {job?.result && (
+        {activeResult && (
           <VideoTimeline
-            events={job.result.events}
-            duration={job.result.video.duration_s || videoDuration}
+            events={activeResult.events}
+            duration={activeResult.video.duration_s || videoDuration}
             currentTime={currentTime}
             onSeek={handleSeek}
           />
@@ -385,7 +441,7 @@ export function VideoModeSection({
 
       <div className="lg:col-span-5">
         <VideoResultsPanel
-          result={job?.result ?? null}
+          result={activeResult}
           error={jobError}
           onSeek={handleSeek}
           onExportJson={handleExportJson}

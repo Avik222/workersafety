@@ -648,6 +648,21 @@ export interface VideoResult {
   timings: VideoTimings;
 }
 
+export interface DemoClipSummary {
+  id: string;
+  title: string;
+  duration_s: number;
+  unique_persons: number;
+  violation_episodes: number;
+}
+
+export interface DemoClipData {
+  id: string;
+  title: string;
+  zones: DrawnZone[];
+  result: VideoResult;
+}
+
 export interface VideoJob {
   job_id: string;
   state: VideoJobState;

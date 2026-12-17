@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { BarChart3, Box, Camera, ListChecks, ShieldAlert, Smartphone, Volume2, VolumeX } from "lucide-react";
+import { BarChart3, Box, Camera, ListChecks, Presentation, ShieldAlert, Smartphone, Volume2, VolumeX } from "lucide-react";
 
 import { getHealth } from "./api/client";
 import type { Health } from "./api/types";
 import { ConnectPhoneModal } from "./components/ConnectPhoneModal";
+import { DemoModeOverlay } from "./components/DemoModeOverlay";
 import { audioManager } from "./lib/audioManager";
 import { TABS, parseTabFromHash, tabToHash, type TabId } from "./tabs";
 import { Badge } from "./ui";
@@ -27,6 +28,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<TabId>(() =>
     parseTabFromHash(window.location.hash)
   );
+  const [demoMode, setDemoMode] = useState(false);
   const [connectPhoneOpen, setConnectPhoneOpen] = useState(false);
   const [muted, setMuted] = useState(() => audioManager.isMuted());
   const [health, setHealth] = useState<Health | null>(null);
@@ -98,6 +100,18 @@ export function App() {
                   <Badge variant="status" tone="warn" className="shrink-0">
                     Simulated
                   </Badge>
+                  <button
+                    type="button"
+                    onClick={() => setDemoMode((v) => !v)}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-control border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                      demoMode
+                        ? "border-accent bg-accent text-slate-950"
+                        : "border-border-subtle bg-surface-2 text-text-secondary hover:text-text-primary"
+                    }`}
+                  >
+                    <Presentation className="h-3 w-3" />
+                    <span>Demo Mode</span>
+                  </button>
                 </div>
                 <p className="hidden md:block truncate text-xs text-text-muted font-mono">
                   Software-only Digital Twin, YOLOv8 PPE Vision &amp; Risk HUD
@@ -197,6 +211,11 @@ export function App() {
           <AnalyticsView />
         )}
       </main>
+      <DemoModeOverlay
+        active={demoMode}
+        onClose={() => setDemoMode(false)}
+        onSelectTab={setActiveTab}
+      />
     </div>
   );
 }

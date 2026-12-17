@@ -1,0 +1,23 @@
+[
+  {
+    "id": "site_walk",
+    "title": "Site Walk (10.1s)",
+    "duration_s": 10.08,
+    "unique_persons": 5,
+    "violation_episodes": 2
+  },
+  {
+    "id": "ppe_check",
+    "title": "PPE & Vest Check (6.2s)",
+    "duration_s": 6.2,
+    "unique_persons": 10,
+    "violation_episodes": 1
+  },
+  {
+    "id": "crane_zone",
+    "title": "Active Work Zone (4.8s)",
+    "duration_s": 4.838,
+    "unique_persons": 12,
+    "violation_episodes": 4
+  }
+]

@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi.responses import FileResponse
 
 from backend.api.errors import AppError
 from backend.common.paths import data_dir
@@ -393,3 +394,27 @@ async def cancel_video_job(
             details={"job_id": job_id},
         )
     return {"ok": True, "job_id": job_id}
+
+
+@router.get("/demo-clips")
+async def list_demo_clips() -> list[dict[str, Any]]:
+    manifest_path = data_dir() / "demo_clips" / "manifest.json"
+    if not manifest_path.exists():
+        return []
+    return json.loads(manifest_path.read_text(encoding="utf-8"))
+
+
+@router.get("/demo-clips/{clip_id}/video")
+async def get_demo_clip_video(clip_id: str) -> FileResponse:
+    video_path = data_dir() / "demo_clips" / f"{clip_id}.mp4"
+    if not video_path.exists():
+        raise AppError("not_found", f"Demo clip {clip_id} not found", status=404, details={})
+    return FileResponse(video_path, media_type="video/mp4")
+
+
+@router.get("/demo-clips/{clip_id}/result")
+async def get_demo_clip_result(clip_id: str) -> dict[str, Any]:
+    json_path = data_dir() / "demo_clips" / f"{clip_id}.json"
+    if not json_path.exists():
+        raise AppError("not_found", f"Demo clip {clip_id} not found", status=404, details={})
+    return json.loads(json_path.read_text(encoding="utf-8"))

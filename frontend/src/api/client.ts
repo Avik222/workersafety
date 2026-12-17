@@ -5,6 +5,8 @@ import type {
   Architecture,
   Benchmarks,
   DeleteIncidentsResponse,
+  DemoClipData,
+  DemoClipSummary,
   DrawnZone,
   Environment,
   Health,
@@ -285,6 +287,14 @@ export function cancelVideoJob(jobId: string): Promise<{ ok: boolean; job_id: st
     `/vision/video/${encodeURIComponent(jobId)}`,
     "DELETE"
   );
+}
+
+export function getDemoClips(): Promise<DemoClipSummary[]> {
+  return apiGet<DemoClipSummary[]>("/vision/demo-clips");
+}
+
+export function getDemoClipResult(clipId: string): Promise<DemoClipData> {
+  return apiGet<DemoClipData>(`/vision/demo-clips/${encodeURIComponent(clipId)}/result`);
 }
 
 export function getAnalyticsSummary(): Promise<AnalyticsSummary> {
